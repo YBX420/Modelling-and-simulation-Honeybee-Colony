@@ -188,11 +188,17 @@ footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:13px;color
     <div class="side">
       <div class="group">
         <h2>Treatment dates</h2>
-        <div class="row"><span class="lab">Presets</span>
-          <button class="chip" data-preset="245,294">Sep + Oct</button>
-          <button class="chip" data-preset="20,105">Jan + Apr</button>
+        <div class="row"><span class="lab">Calendar</span>
           <button class="chip" data-preset="">No treatment</button>
-          <button class="chip" type="button" id="qPolicy" aria-pressed="false">Q-learning</button>
+          <button class="chip" data-preset="20">Winter</button>
+          <button class="chip" data-preset="180" data-cap="1">Summer, cap-penetrating</button>
+          <button class="chip" data-preset="20,105">Calendar for suppression</button>
+          <button class="chip" data-preset="245,294">Calendar for protection</button>
+        </div>
+        <div class="row"><span class="lab">Checks</span>
+          <button class="chip" type="button" data-rule="mon2" aria-pressed="false">Monitor and treat, at most 2 a year</button>
+          <button class="chip" type="button" data-rule="mon" aria-pressed="false">Monitor and treat, no limit</button>
+          <button class="chip" type="button" data-rule="q" aria-pressed="false">Q-learning</button>
         </div>
         <p class="pins" id="pins"></p>
         <p class="tip" id="policyTip">Click the rim to pick up to two dates.</p>
@@ -211,20 +217,20 @@ footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:13px;color
           <div><div class="q" id="r3q">Mite growth from a small infestation</div><div class="a" id="r3"></div><div class="s" id="r3s"></div></div>
         </div>
         <div id="race"></div>
-        <p class="tip">Green is this run. Dashed is Sep + Oct. Grey is no treatment. Red is under 1,000 adult bees.</p>
+        <p class="tip">Green is this run. Dashed is the calendar for protection (Sep + Oct). Grey is no treatment. Red is under 1,000 adult bees.</p>
       </div>
     </div>
   </div>
 
   <section class="why">
-    <p class="takeaway">Wax caps shelter mites. With the May start, Jan + Apr comes too late. Sep + Oct gets the colony through ten years.</p>
-    <h3 style="font-size:19px;margin-bottom:6px">256 runs</h3>
+    <p class="takeaway">Wax caps shelter mites. The calendar for suppression is built to stop a few mites spreading, but after a May infestation it comes too late. The calendar for protection keeps almost every colony alive, yet about 60% still fall below 1,000 bees. Monitor and treat with no limit, and Q-learning, avoided both in all 256 runs.</p>
+    <h3 style="font-size:19px;margin-bottom:6px">256 runs: mass-action harm, mites arrive early May</h3>
     <div class="bars" id="bars"></div>
-    <p class="note">Ten years per run. Weak means under 1,000 adult bees for two weeks. Monthly checks trigger a dose above 3 mites per 100 bees.</p>
+    <p class="note">Ten years per run. Weak means under 1,000 adult bees for two weeks (a dip in the report). Lost means the colony collapsed. Monitor and treat checks every 28 days and treats above 3 mites per 100 bees.</p>
   </section>
 </main>
 <footer><div class="wrap">
-  DESE71019 Modelling and Simulation, Imperial College London, 2026. We based the model on Khoury et al. (2011), Booton et al. (2017) and Martin (1998). In the model, a dose kills 95% of the mites on adult bees and 2% of the bees.
+  DESE71019 Modelling and Simulation, Imperial College London, 2026. We based the model on Khoury et al. (2011), Booton et al. (2017) and Martin (1998). In the model, a dose kills 95% of the mites on adult bees and 2% of the bees. The summer cap-penetrating dose also kills 95% of the mites in brood cells and costs 5% of the bees. Strategy names follow Table 3 of the report.
 </div></footer>
 
 <script src="q-policy.js"></script>
@@ -254,8 +260,8 @@ function mstep(t,v,h,br){const k1=mf(t,v,br),k2=mf(t+h/2,[v[0]+h/2*k1[0],v[1]+h/
 function advanceDay(day,V){const pc=pieces(day);for(let j=0;j<pc.length-1;j++){const a=pc[j],b=pc[j+1],br=broodOn((a+b)/2),n=Math.max(1,Math.ceil((b-a)/.1)),h=(b-a)/n;for(let i=0;i<n;i++)V=V.map(v=>mstep(a+i*h,v,h,br));}return V;}
 /* growth of a few mites in a healthy colony over one year with the given doses */
 const RHO=new Map();
-function annualFactor(days){const key=days.join('/');if(RHO.has(key))return RHO.get(key);healthyOrbit();let V=[[1,0],[0,1]];
-  for(let day=0;day<365;day++){if(days.includes(day))V=V.map(v=>[v[0]*.05,v[1]]);V=advanceDay(day,V);}
+function annualFactor(days,cap=false){const key=days.join('/')+(cap?'c':'');if(RHO.has(key))return RHO.get(key);healthyOrbit();let V=[[1,0],[0,1]];
+  for(let day=0;day<365;day++){if(days.includes(day))V=V.map(v=>[v[0]*.05,cap?v[1]*.05:v[1]]);V=advanceDay(day,V);}
   const T=V[0][0]+V[1][1],D=V[0][0]*V[1][1]-V[1][0]*V[0][1],r=(T+Math.sqrt(Math.max(T*T-4*D,0)))/2;RHO.set(key,r);return r;}
 /* a colony infested on day `intro`; the run is extended on demand, so time never has to stop */
 const HORIZON=10*365;
@@ -263,7 +269,7 @@ function makeRun(o){
   const orb=healthyOrbit();let H=orb[o.intro][0],F=orb[o.intro][1],N=H+F,VP=o.load*N/100,VR=0;
   if(broodOn(o.intro)){const a=P.gm*N,T=-a-P.delta-P.se,D=(a+P.delta)*P.se-P.nu*P.se*a,r=(T+Math.sqrt(T*T-4*D))/2;VR=a*VP/(r+P.se);}
   const run={o,y:[H,F,VP,VR],day:o.intro,pts:[],acts:[],below:null,cross:null,dip:null,collapse:null,minN:N,intro:o.intro,days:o.days};
-  if (o.adaptive) run.checks=[];
+  if (o.rule) run.checks=[];
   extendRun(run,o.intro+HORIZON);
   /* summary over the first ten years */
   run.sum={collapse:run.collapse,dip:run.dip,minN:run.minN,acts:run.acts.length};
@@ -272,12 +278,14 @@ function extendRun(run,to){const o=run.o;let y=run.y,day=run.day;
   for(;day<to&&run.collapse==null;day++){
     const date=doy(day);
     let treat=o.days.includes(date);
-    if(o.adaptive && qTreatment.isVisit(date)){
-      const check=qTreatment.decide(day,date,y[0]+y[1],y[2],run.acts.at(-1)??-Infinity);
+    if(o.rule && qTreatment.isVisit(date)){
+      const check=o.rule==='q'
+        ? qTreatment.decide(day,date,y[0]+y[1],y[2],run.acts.at(-1)??-Infinity)
+        : monitorDecide(o.rule,run,day,y);
       run.checks.push(check);
       treat=check.treat;
     }
-    if(treat){y=[y[0]*.98,y[1]*.98,y[2]*.05,y[3]];run.acts.push(day);}
+    if(treat){y=o.cap?[y[0]*.95,y[1]*.95,y[2]*.05,y[3]*.05]:[y[0]*.98,y[1]*.98,y[2]*.05,y[3]];run.acts.push(day);}
     run.pts.push([day,y[0]+y[1],y[2],y[3]]);
     const pc=pieces(day);
     for(let j=0;j<pc.length-1&&run.collapse==null;j++){const b=pc[j+1],oo={law:o.law,c:CMID[o.law],brood:broodOn((pc[j]+b)/2)};let t=pc[j];
@@ -290,7 +298,12 @@ function extendRun(run,to){const o=run.o;let y=run.y,day=run.day;
   }
   run.y=y;run.day=day;}
 const CACHE=new Map();
-function colony(days,intro,law,load,adaptive=false){const k=[adaptive?'q':days.join('/'),intro,law,load].join('|');if(!CACHE.has(k))CACHE.set(k,makeRun({days:adaptive?[]:days,intro,law,load,adaptive}));return CACHE.get(k);}
+/* monitor and treat (report Table 3): check on the same 28-day calendar as Q-learning, treat above
+   3 mites on bees per 100 adults, at least 28 days apart, at most `cap` doses per calendar year */
+function monitorDecide(rule,run,day,y){const load=100*y[2]/Math.max(y[0]+y[1],1e-12),cap=rule==='mon2'?2:Infinity,
+  used=run.acts.filter(a=>Math.floor(a/365)===Math.floor(day/365)).length,last=run.acts.at(-1)??-Infinity;
+  return {day,load,treat:load>3&&day-last>=28&&used<cap};}
+function colony(days,intro,law,load,rule=null,cap=false){const k=[rule||days.join('/')+(cap?'c':''),intro,law,load].join('|');if(!CACHE.has(k))CACHE.set(k,makeRun({days:rule?[]:days,intro,law,load,rule,cap}));return CACHE.get(k);}
 function minSoFar(run,t){let m=Infinity;for(const q of run.pts){if(q[0]>t)break;if(q[1]<m)m=q[1];}return m;}
 const keepUp=(run,t)=>{if(run.collapse==null&&t>run.day-60)extendRun(run,run.day+3*365);};
 function at(run,t){const p=run.pts,i=Math.min(p.length-1,Math.max(0,Math.floor(t-p[0][0]))),A=p[i],B=p[Math.min(i+1,p.length-1)];if(B[0]===A[0])return A;const f=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0])));return [t,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f,A[3]+(B[3]-A[3])*f];}
@@ -371,24 +384,24 @@ function drawRace(t){const host=$('race'),intro=S.intro,x0=Math.max(intro,t-2.4*
 
 /* ============ state ============ */
 const REC=[245,294];
-let S={days:[...REC],adaptive:false,intro:125,law:'mass_action',load:5};
+const TIP={dates:"Click the rim to pick up to two dates. These doses reach only the mites on bees.",cap:"This dose also reaches mites under the wax caps, and costs 5% of the bees.",mon2:"Checks every 28 days. Treats above 3 mites per 100 bees, at most twice a calendar year.",mon:"Checks every 28 days. Treats above 3 mites per 100 bees, with no yearly limit.",q:"Checks every 28 days. The learned rule decides from the season, the mite load and the number of bees. No yearly limit."},CAPNOTE=' · also reaches mites in cells';
+let S={days:[...REC],rule:null,cap:false,intro:125,law:'mass_action',load:5};
 let run,recRun,noneRun,factor,loopT=0,raf=null,lastNow=0;
 const SPEED=110;let MUL=1;
 document.querySelectorAll('#speed button').forEach(b=>b.addEventListener('click',()=>{MUL=+b.dataset.x;document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
 function recompute(){
-  run=colony(S.days,S.intro,S.law,S.load,S.adaptive);recRun=colony(REC,S.intro,S.law,S.load);noneRun=colony([],S.intro,S.law,S.load);
-  factor=S.adaptive?null:annualFactor([...S.days].sort((a,b)=>a-b));
-  $('r3q').textContent=S.adaptive?"Doses so far":"Mite growth from a small infestation";
-  $('policyTip').textContent=S.adaptive
-    ? "Checks about every four weeks. No yearly dose limit."
-    : "Click the rim to pick up to two dates.";
-  $('qPolicy').setAttribute('aria-pressed',String(S.adaptive));
-  if(!S.adaptive){
+  run=colony(S.days,S.intro,S.law,S.load,S.rule,S.cap);recRun=colony(REC,S.intro,S.law,S.load);noneRun=colony([],S.intro,S.law,S.load);
+  factor=S.rule?null:annualFactor([...S.days].sort((a,b)=>a-b),S.cap);
+  $('r3q').textContent=S.rule?"Doses so far":"Mite growth from a small infestation";
+  $('policyTip').textContent=TIP[S.rule||(S.cap?'cap':'dates')];
+  document.querySelectorAll('[data-rule]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rule===S.rule)));
+  if(!S.rule){
     $('r3').innerHTML='×'+(factor<10?factor.toFixed(2):fmt(factor))+(factor<1?'<span class="dn">↓</span>':'<span class="up" style="color:var(--danger)">↑</span>');
     $('r3s').textContent='after one year';
     $('pins').innerHTML=S.days.length?'Treat on '+[...S.days].sort((a,b)=>a-b).map(d=>'<b>'+dateOf(d)+'</b>').join(' and '):'No treatment';
+    if(S.cap)$('pins').innerHTML+=CAPNOTE;
   }
-  document.querySelectorAll('[data-preset]').forEach(b=>{const v=b.dataset.preset,on=!S.adaptive&&v===[...S.days].sort((a,b)=>a-b).join(',');b.setAttribute('aria-pressed',String(on));b.classList.toggle('rec',v==='245,294');});
+  document.querySelectorAll('[data-preset]').forEach(b=>{const v=b.dataset.preset,on=!S.rule&&v===[...S.days].sort((a,b)=>a-b).join(',')&&(b.dataset.cap==='1')===S.cap;b.setAttribute('aria-pressed',String(on));b.classList.toggle('rec',v==='245,294');});
   loopT=S.intro;
   if(reduced)frame(run.collapse??S.intro+3*365);else frame(loopT);
 }
@@ -413,7 +426,7 @@ function frame(t){
   G.bees.textContent=dead?'Collapsed '+dateOf(run.collapse):fmt(round(s[1]))+' adult bees';
   const tot=s[2]+s[3];G.mites.textContent=dead?'':fmt(round(tot))+' mites, '+Math.round(100*s[3]/Math.max(tot,1e-9))+'% in brood cells';
   let currentTreatments=S.days;
-  if(S.adaptive){
+  if(S.rule){
     const day=Math.floor(end);
     const given=run.acts.filter(a=>a<=end);
     currentTreatments=given.filter(a=>Math.floor(a/365)===Math.floor(day/365)).map(doy);
@@ -427,13 +440,13 @@ function frame(t){
   G.death.innerHTML='';let missLabel=null;
   if(dead){const [cx,cy]=pt(run.collapse,R0+18);el('path',{d:`M${cx-7} ${cy-7}L${cx+7} ${cy+7}M${cx+7} ${cy-7}L${cx-7} ${cy+7}`,stroke:'var(--danger)','stroke-width':3,'stroke-linecap':'round'},G.death);
     const [tx,ty]=pt(run.collapse,R0+80);el('text',{x:tx,y:ty+4,'text-anchor':'middle',style:'font-size:13px;font-weight:500;fill:var(--danger)'},G.death,'Lost on '+dateOf(run.collapse));
-    const miss=S.adaptive?null:nextDoseOf(S.days,run.collapse);
+    const miss=S.rule?null:nextDoseOf(S.days,run.collapse);
     if(miss!=null){const upto=Math.min(t,miss);if(upto>run.collapse+.5)G.gap.setAttribute('d',arc(run.collapse,upto,R0+36));else G.gap.setAttribute('d','');
       const [lx,ly]=pt(run.collapse+(miss-run.collapse)/2,R0+54);G.gapLab.setAttribute('x',lx);G.gapLab.setAttribute('y',ly+4);G.gapLab.textContent=t>=miss?Math.round(miss-run.collapse)+' days too late':'';
       if(t>=miss)missLabel=doy(miss);}}
-  if(!dead||S.adaptive||!S.days.length){G.gap.setAttribute('d','');G.gapLab.textContent='';}
+  if(!dead||S.rule||!S.days.length){G.gap.setAttribute('d','');G.gapLab.textContent='';}
   if(FOCUS)drawNote(FOCUS,t,dead,currentTreatments);
-  drawPins(currentTreatments,S.adaptive?currentTreatments:run.acts.filter(a=>a<=end&&a>end-30).map(doy),dead,missLabel);
+  drawPins(currentTreatments,S.rule?currentTreatments:run.acts.filter(a=>a<=end&&a>end-30).map(doy),dead,missLabel);
   drawRace(t);
   /* live numbers with a trend arrow (compared with two weeks earlier) */
   const prev=at(run,Math.max(S.intro,end-14)),arr=(now,was,goodUp)=>now>was*1.01?`<span class="${goodUp?'up':'dn'}">↑</span>`:now<was*.99?`<span class="${goodUp?'dn':'up'}">↓</span>`:'';
@@ -447,18 +460,18 @@ function tick(now){const dt=Math.min(.1,(now-lastNow)/1000);lastNow=now;
   frame(loopT);raf=requestAnimationFrame(tick);}
 
 /* ============ input ============ */
-function setDay(d){d=Math.round(doy(d))%365;if(S.days.length<2){S.days=[...S.days,d];}else{const dist=x=>Math.min(Math.abs(x-d),365-Math.abs(x-d));const i=dist(S.days[0])<=dist(S.days[1])?0:1;S.days=S.days.map((x,j)=>j===i?d:x);}recompute();}
-W.addEventListener('click',ev=>{if(S.adaptive)return;const r=W.getBoundingClientRect(),x=(ev.clientX-r.left)*508/r.width-24-CX,y=(ev.clientY-r.top)*508/r.height-24-CY,rr=Math.hypot(x,y);if(rr<R0-RM-6||rr>RB+30)return;
+function setDay(d){S.cap=false;d=Math.round(doy(d))%365;if(S.days.length<2){S.days=[...S.days,d];}else{const dist=x=>Math.min(Math.abs(x-d),365-Math.abs(x-d));const i=dist(S.days[0])<=dist(S.days[1])?0:1;S.days=S.days.map((x,j)=>j===i?d:x);}recompute();}
+W.addEventListener('click',ev=>{if(S.rule)return;const r=W.getBoundingClientRect(),x=(ev.clientX-r.left)*508/r.width-24-CX,y=(ev.clientY-r.top)*508/r.height-24-CY,rr=Math.hypot(x,y);if(rr<R0-RM-6||rr>RB+30)return;
   let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=2*Math.PI;setDay(a/(2*Math.PI)*365);});
-W.addEventListener('keydown',e=>{if(S.adaptive||!['ArrowLeft','ArrowRight'].includes(e.key)||!S.days.length)return;e.preventDefault();const s=[...S.days].sort((a,b)=>a-b);S.days=[s[0],doy(s[1]+(e.key==='ArrowRight'?7:-7))];recompute();});
-document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{S.adaptive=false;S.days=b.dataset.preset?b.dataset.preset.split(',').map(Number):[];recompute();}));
-$('qPolicy').addEventListener('click',()=>{S.adaptive=!S.adaptive;recompute();});
+W.addEventListener('keydown',e=>{if(S.rule||!['ArrowLeft','ArrowRight'].includes(e.key)||!S.days.length)return;e.preventDefault();S.cap=false;const s=[...S.days].sort((a,b)=>a-b);S.days=[s[0],doy(s[1]+(e.key==='ArrowRight'?7:-7))];recompute();});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{S.rule=null;S.cap=b.dataset.cap==='1';S.days=b.dataset.preset?b.dataset.preset.split(',').map(Number):[];recompute();}));
+document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',()=>{S.rule=S.rule===b.dataset.rule?null:b.dataset.rule;recompute();}));
 $('intro').addEventListener('change',e=>{S.intro=+e.target.value;recompute();});
 $('law').addEventListener('change',e=>{S.law=e.target.value;recompute();});
 $('load').addEventListener('change',e=>{S.load=+e.target.value;recompute();});
 
 /* ============ archived 256-scenario summary ============ */
-$('bars').innerHTML=[['No treatment','',256,256],['Jan + Apr','',243,256],['Sep + Oct','',1,156],['Monthly checks, up to 2 doses a year','',37,256],['Monthly checks, no limit','~3 doses a year',0,0]]
+$('bars').innerHTML=[['No treatment','',256,256],['Calendar for suppression','Jan + Apr',243,256],['Calendar for protection','Sep + Oct',1,156],['Monitor and treat, at most 2 a year','',37,256],['Monitor and treat, no limit','2.94 doses a year',0,0],['Q-learning','2.40 doses a year',0,0]]
   .map(r=>`<div class="r"><div>${r[0]}<small>${r[1]}</small></div><div class="bar"><i class="d" style="width:${r[3]/2.56}%"></i><i class="c" style="width:${r[2]/2.56}%"></i></div><div class="v">${r[2]} lost, ${r[3]} weak</div></div>`).join('');
 
 /* legend: click a tag to light up that part of the wheel and label it */
@@ -468,7 +481,7 @@ const EXPLAIN={
   'mite-r':'Mites can breed under the wax cap, where a dose cannot reach them.',
   brood:'In this model, the colony raises brood from mid-April to mid-October.',
   pin:'Green pins mark treatment dates.',
-  gap:'This shows how many days the colony would have had to survive to reach its next dose. Try Jan + Apr.'};
+  gap:'This shows how many days the colony would have had to survive to reach its next dose. Try the calendar for suppression.'};
 const NAME={bee:'Bees','mite-p':'Mites on bees','mite-r':'Mites in cells',brood:'Brood season',pin:'Treatment',gap:'Missed treatment'};
 let FOCUS=null;
 function drawNote(part,t,dead,dates){G.note.innerHTML='';let a=null;
@@ -476,8 +489,8 @@ function drawNote(part,t,dead,dates){G.note.innerHTML='';let a=null;
   else if(part==='mite-p'&&!dead)a=pt(t-14,R0-6);
   else if(part==='mite-r'&&!dead){const s=at(run,Math.max(S.intro,t-14)),tot=s[2]+s[3];a=pt(t-14,Math.max(R0-RM+4,R0-1-miteDepth(tot)+6));}
   else if(part==='brood')a=pt(196.5,RB);
-  else if(part==='pin'&&dates.length)a=pt(S.adaptive?dates.at(-1):Math.min(...dates),RB+2);
-  else if(part==='gap'&&dead&&!S.adaptive){const miss=nextDoseOf(S.days,run.collapse);if(miss!=null&&t>run.collapse+5)a=pt(run.collapse+Math.min(t-run.collapse,miss-run.collapse)/2,R0+36);}
+  else if(part==='pin'&&dates.length)a=pt(S.rule?dates.at(-1):Math.min(...dates),RB+2);
+  else if(part==='gap'&&dead&&!S.rule){const miss=nextDoseOf(S.days,run.collapse);if(miss!=null&&t>run.collapse+5)a=pt(run.collapse+Math.min(t-run.collapse,miss-run.collapse)/2,R0+36);}
   if(!a)return;
   const dx=a[0]-CX,dy=a[1]-CY,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,inward=part.startsWith('mite'),k=inward?-1:1;
   const lx=a[0]+ux*34*k,ly=a[1]+uy*34*k;

@@ -236,7 +236,7 @@ The October rows give narrow intervals, which are the scenario bands used in the
 - van Dooremalen, C. et al. (2012). Winter survival of individual honey bees and honey bee colonies depends on level of *Varroa destructor* infestation. *PLOS ONE* 7, e36285. [Article](https://doi.org/10.1371/journal.pone.0036285)
 - Al Toufailia, H., Scandian, L. and Ratnieks, F. L. W. (2015). Comparing application methods and doses of oxalic acid on the mortality of phoretic mites and their honey bee hosts. *Journal of Apicultural Research* 54, 108–120. [Article](https://doi.org/10.1080/00218839.2015.1106777)
 
-Source access and the status of each parameter are recorded in the [reference audit](https://github.com/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/simulation/REFERENCE_AUDIT.md) and [parameter ledger](https://github.com/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/simulation/PARAMETER_PROVENANCE.md).
+Source access and the status of each parameter are recorded in the [reference audit](https://github.com/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/simulation/docs/REFERENCE_AUDIT.md) and [parameter ledger](https://github.com/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/simulation/PARAMETER_PROVENANCE.md).
 
 ## Appendix: criteria map
 

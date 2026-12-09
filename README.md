@@ -20,4 +20,28 @@ The notebook is large, so GitHub may not preview it. Download it, or open it thr
 
 ## Run it
 
-Setup, run modes and tests are described in [simulation/README.md](simulation/README.md).
+Install the dependencies in a virtual environment. The results were produced with Python 3.12, and the tests also pass on Python 3.13.
+
+```powershell
+cd simulation
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m pip install jupyterlab
+.\.venv\Scripts\jupyter-lab honeybee_varroa.ipynb
+```
+
+Choose `RUN_HEAVY` in the first cell and run all cells.
+
+| Mode | What it does | Time |
+|---|---|---|
+| `cached` (default) | Loads the saved results in `outputs/cache` and runs the live model sections and checks | About 50 seconds |
+| `small` | Recomputes reduced grids for a quick check | About 8 minutes with 3 workers |
+| `full` | Regenerates every saved result | Hours, depending on `N_WORKERS` |
+
+Run the tests from `simulation/`. They execute the notebook in a fresh kernel and check the numbers quoted in the report.
+
+```powershell
+.\.venv\Scripts\python -m pytest tests -q
+```
+
+`python sensitivity_round1.py --workers 4` reruns the sensitivity screen, and `python report/refresh_report_figures.py` rebuilds the report's figure panels from the saved plots. Compile the report from `simulation/` with `typst compile --root . report/submission.typ`.

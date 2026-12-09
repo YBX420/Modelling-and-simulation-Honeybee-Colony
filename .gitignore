@@ -10,3 +10,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Simulation run files
+simulation/.venv*/
+simulation/.cache/
+simulation/outputs/*.log
+simulation/outputs/cache/*.tmp
+simulation/outputs/sensitivity-smoke/
+simulation/outputs/sensitivity-round1/progress.jsonl
+simulation/outputs/sensitivity-round1/results.tmp

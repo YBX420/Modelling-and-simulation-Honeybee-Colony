@@ -1,6 +1,8 @@
 // Submission report: honeybee–Varroa treatment design.
 // Compile from the simulation folder:  typst compile --root . report/submission.typ
 // Self-contained template: no external packages, only fonts bundled with Typst.
+#import "@preview/wordometer:0.1.6": word-count, total-words
+#show: word-count.with(exclude: (heading, figure.caption, align, outline))
 
 // ---------------------------------------------------------------- template
 #let accent = rgb("#1f4e79")
@@ -92,7 +94,7 @@
   #v(1cm)
   #text(21pt, weight: "bold", fill: accent)[Suppressing Varroa invasion and protecting a seasonal honeybee colony]
   #v(0.9cm)
-  #text(11pt)[*Carsten Zhang (CID:02415794)* · *Boxuan Ye (CID:02383865)*]
+  #text(11pt)[*Carsten Zhang (02415794)* · *Boxuan Ye (02383865)*]
   #v(0.15cm)
   #text(10pt)[December 2026]
   #v(0.35cm)
@@ -102,13 +104,15 @@
   ]
   #v(0.1cm)
   #text(9.5pt)[Interactive project page: #link(project-page)[`project-page`]]
+  #v(0.1cm)
+  #text(9.5pt)[Total words: #total-words]
 ]
 
 #v(1fr)
 
-*Declaration of originality and use of generative AI.* 
+*Declaration of generative AI usage* 
 
-We used generative AI tools to improve the clarity of the report, assist with writing and debugging code, and identify candidate references during literature review. All suggested text edits, code implementations, experimental outputs, and bibliographic citations were independently reviewed, tested, and verified by us against primary sources. We take full responsibility for all claims, results, code, and references in this report.
+Generative AI tools were used to improve the clarity of the report, assist with writing and debugging code, and identify candidate references during literature review. All suggested text edits, code implementations, experimental outputs, and bibliographic citations were independently reviewed and verified.
 
 #pagebreak()
 

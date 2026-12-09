@@ -19,3 +19,5 @@ simulation/outputs/cache/*.tmp
 simulation/outputs/sensitivity-smoke/
 simulation/outputs/sensitivity-round1/progress.jsonl
 simulation/outputs/sensitivity-round1/results.tmp
+
+assessment/

@@ -101,7 +101,7 @@
     Repository: #link(repo)[`Modelling-and-simulation-Honeybee-Colony`]
   ]
   #v(0.1cm)
-  #text(9.5pt)[Interactive project page, where you pick the treatment dates and watch the colony: #link(project-page)[`project-page`]]
+  #text(9.5pt)[Interactive project page: #link(project-page)[`project-page`]]
 ]
 
 #v(1fr)

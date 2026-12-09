@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft: comb life-cycle scene</title>
+<style>
+:root {
+  --paper: oklch(95.8% 0.024 90);
+  --paper-2: oklch(92.6% 0.030 90);
+  --paper-3: oklch(89% 0.034 90);
+  --ink: oklch(23% 0.050 152);
+  --ink-2: oklch(33% 0.048 150);
+  --muted: oklch(46% 0.034 142);
+  --rule: oklch(83% 0.024 112);
+  --rule-2: oklch(68% 0.042 138);
+  --accent: oklch(46% 0.135 142);
+  --bee: oklch(36% 0.060 150);
+  --bee-soft: oklch(80% 0.050 140);
+  --mite: oklch(54% 0.140 46);
+  --mite-soft: oklch(82% 0.065 55);
+  --brood: oklch(88% 0.060 75);
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Hanken Grotesk", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+.wrap { max-width: 820px; margin: 28px auto; padding: 0 16px; }
+#life { display: block; width: 100%; height: auto; }
+.demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.demo button {
+  font: inherit; font-size: 13px; color: var(--ink);
+  background: var(--paper-2); border: 1px solid var(--rule-2); border-radius: 4px;
+  padding: 4px 10px; cursor: pointer;
+}
+.demo button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.demo .sep { width: 1px; height: 18px; background: var(--rule); margin: 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg id="life" viewBox="0 0 640 260"></svg>
+  <div class="demo">
+    <button id="season" type="button">Season: brood (Apr to Oct)</button>
+    <button id="lang" type="button">中文</button>
+    <span class="sep"></span>
+    <span>Speed</span>
+    <button type="button" data-speed="0.5">0.5x</button>
+    <button type="button" data-speed="1" aria-pressed="true">1x</button>
+    <button type="button" data-speed="2">2x</button>
+    <button type="button" data-speed="4">4x</button>
+    <span class="sep"></span>
+    <span id="pread">p = 0.00</span>
+  </div>
+</div>
+
+<script>
+/*
+ * createLifeScene(svg, T) -> { update(p, brood[, instant]) }
+ *
+ * A cut-away honeycomb plate. Four featured cells along the lower row show
+ * the stages side by side (egg, larva, capped cell with a cut-away lid,
+ * emerging bee); adult bees walk on the comb above; a forager leaves to the
+ * right. p in [0,1) is one loop of the bee's life. brood=false is winter.
+ * All visible text comes from T. update() only sets attributes.
+ */
+function createLifeScene(svg, T) {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  createLifeScene._n = (createLifeScene._n || 0) + 1;
+  var ID = 'lf' + createLifeScene._n + '_';
+  var L = function (k) { return (T && T[k] != null) ? String(T[k]) : ''; };
+
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', '0 0 640 260');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-labelledby', ID + 't ' + ID + 'd');
+
+  function E(tag, attrs, style, parent) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (style) n.setAttribute('style', style);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  var title = E('title', { id: ID + 't' }, null, svg);
+  title.textContent = [L('queen'), L('egg'), L('larva'), L('capped'), L('pupa'), L('hive'), L('forager')].filter(Boolean).join(' · ');
+  var desc = E('desc', { id: ID + 'd' }, null, svg);
+  desc.textContent = [L('mites'), L('slip'), L('out'), L('dose'), L('harm'), L('winter')].filter(Boolean).join(' · ');
+
+  var defs = E('defs', null, null, svg);
+
+  /* ---------- palette: page tokens + a few derived tints, scoped to the scene ---------- */
+  var root = E('g', null, [
+    'font-family:"Hanken Grotesk","Noto Sans SC","Microsoft YaHei",sans-serif',
+    '--wax-wall:oklch(92.4% 0.044 86)',
+    '--cell-in:oklch(86.5% 0.056 77)',
+    '--cell-deep:oklch(81.5% 0.062 72)',
+    '--cell-edge:oklch(75% 0.058 70)',
+    '--cell-shadow:oklch(66% 0.07 60)',
+    '--bevel-hi:oklch(98% 0.016 90)',
+    '--lid:oklch(79.5% 0.074 67)',
+    '--lid-edge:oklch(62% 0.07 58)',
+    '--lid-tex:oklch(71% 0.072 62)',
+    '--honey:oklch(84% 0.095 80)',
+    '--pollen:oklch(76% 0.095 96)',
+    '--amber:oklch(73% 0.135 70)',
+    '--bee-band:oklch(31% 0.045 52)',
+    '--bee-dark:oklch(30% 0.035 58)',
+    '--fuzz:oklch(58% 0.085 62)',
+    '--eye:oklch(21% 0.02 40)',
+    '--wing:oklch(98.5% 0.01 220)',
+    '--pupa:oklch(97.5% 0.013 88)',
+    '--pupa-edge:oklch(78% 0.03 80)',
+    '--jelly:oklch(96% 0.03 96)',
+    '--cool:oklch(88% 0.022 240)',
+    '--mite-edge:color-mix(in oklch, var(--mite) 60%, var(--ink))',
+    '--mite-ink:color-mix(in oklch, var(--mite) 68%, var(--ink))'
+  ].join(';'), svg);
+
+  /* ---------- math ---------- */
+  var TAU = Math.PI * 2, RAD = Math.PI / 180;
+  function c01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function ease(t) { t = c01(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function sm(t) { t = c01(t); return t * t * (3 - 2 * t); }
+  function seg(p, a, b) { return ease((p - a) / (b - a)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerpAng(a, b, t) { var d = ((b - a) % 360 + 540) % 360 - 180; return a + d * t; }
+  function win(p, a, b, f) {
+    f = f || 0.02; var m = 0;
+    for (var q = p - 1; q <= p + 1.0001; q += 1) {
+      var v = sm((q - a + f) / (2 * f)) * sm((b - q + f) / (2 * f));
+      if (v > m) m = v;
+    }
+    return m;
+  }
+  function wave(p, k, ph) { return Math.sin(TAU * (p * k + ph)); }
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function mixPose(A, B, t) {
+    return { x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), a: lerpAng(A.a, B.a, t), s: lerp(A.s || 1, B.s || 1, t) };
+  }
+  function toWorld(P, lx, ly) {
+    var r = P.a * RAD, c = Math.cos(r), s = Math.sin(r), k = P.s || 1;
+    return { x: P.x + k * (lx * c - ly * s), y: P.y + k * (lx * s + ly * c) };
+  }
+  function setT(n, x, y, a, s) {
+    var v = 'translate(' + r2(x) + ' ' + r2(y) + ') rotate(' + r2(a || 0) + ') scale(' + (Math.round((s == null ? 1 : s) * 1000) / 1000) + ')';
+    if (n._t !== v) { n.setAttribute('transform', v); n._t = v; }
+  }
+  function setO(n, v) {
+    v = Math.round(c01(v) * 1000) / 1000;
+    if (n._o !== v) { n.style.opacity = v; n._o = v; }
+  }
+  function hexV(cx, cy, r, i) { var a = (60 * i - 90) * RAD; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function hexPts(cx, cy, r) { var s = []; for (var i = 0; i < 6; i++) { var v = hexV(cx, cy, r, i); s.push(r2(v[0]) + ',' + r2(v[1])); } return s.join(' '); }
+  function polyD(pts) { return 'M' + pts.map(function (q) { return r2(q[0]) + ',' + r2(q[1]); }).join(' L') + ' Z'; }
+  function hexD(cx, cy, r) { var a = []; for (var i = 0; i < 6; i++) a.push(hexV(cx, cy, r, i)); return polyD(a); }
+  function hash(x, y) { var h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return h - Math.floor(h); }
+
+  /* ---------- geometry plan (viewBox 640 x 260) ----------
+     comb face        x 8..470, y 8..206   (hex r = 30, featured row at y = 165)
+     featured cells   c1 egg (52), c2 larva (156), c3 capped + cut-away (260), c4 emerging (364)
+     label lane       y 15..33 on the comb (queen, mites, dose)
+     band             y 210..258 under the comb (stage names, time ruler, winter note)
+     air              x 470..640 (forager flight, dies, harm)                       */
+  var R = 30, W = Math.sqrt(3) * R, ROWY = 165;
+  var CELLS = [52, 156, 260, 364];
+
+  /* ---------- background ---------- */
+  E('rect', { x: 0, y: 0, width: 640, height: 260 }, 'fill:var(--paper)', root);
+  var coolAll = E('rect', { x: 0, y: 0, width: 640, height: 260 }, 'fill:var(--cool);opacity:0', root);
+
+  /* ---------- comb ---------- */
+  var combD = 'M16,8 H456 C466,40 471,96 466,128 C462,160 471,186 462,206 H16 Q8,206 8,198 V16 Q8,8 16,8 Z';
+  var cpComb = E('clipPath', { id: ID + 'comb' }, null, defs);
+  E('path', { d: combD }, null, cpComb);
+  var combG = E('g', { 'clip-path': 'url(#' + ID + 'comb)' }, null, root);
+  E('path', { d: combD }, 'fill:var(--wax-wall)', combG);
+  var broodRow = E('g', null, null, root); // capped brood below the featured row (summer only)
+  broodRow.setAttribute('clip-path', 'url(#' + ID + 'comb)');
+
+  function lidDeco(parent, cx, cy, windowed) {
+    var dots = windowed
+      ? [[-8, -15], [-2, -18.5], [5, -14.5], [11, -11.5], [-13, -11]]
+      : [[-8, -12], [-1, -16], [6, -10], [10, -2], [-11, 1], [-4, 7], [5, 9], [12, 6], [-7, -3], [1, -4], [0, 14], [-12, 10]];
+    if (!windowed) E('polygon', { points: hexPts(cx, cy, 19) }, 'fill:none;stroke:var(--lid-tex);stroke-width:.6;opacity:.55', parent);
+    dots.forEach(function (d) { E('circle', { cx: r2(cx + d[0]), cy: r2(cy + d[1]), r: 0.75 }, 'fill:var(--lid-tex);opacity:.75', parent); });
+    E('path', { d: 'M' + (cx - 11) + ',' + (cy - 15) + ' Q' + (cx - 3) + ',' + (cy - 21) + ' ' + (cx + 7) + ',' + (cy - 19) },
+      'fill:none;stroke:var(--bevel-hi);stroke-width:1.4;stroke-linecap:round;opacity:.75', parent);
+  }
+
+  var rowsY = [-15, 30, 75, 120, 165, 210];
+  rowsY.forEach(function (cy) {
+    var odd = Math.abs(Math.round((ROWY - cy) / 45)) % 2 === 1;
+    var x0 = odd ? CELLS[0] - W / 2 : CELLS[0];
+    for (var i = -2; i < 12; i++) {
+      var cx = x0 + i * W;
+      if (cx < -30 || cx > 500) continue;
+      E('polygon', { points: hexPts(cx, cy, 27.3) }, 'fill:var(--cell-in);stroke:var(--cell-edge);stroke-width:.7', combG);
+      E('polygon', { points: hexPts(cx, cy, 19.5) }, 'fill:var(--cell-deep);opacity:.55', combG);
+      var hi = [1, 2, 3].map(function (k) { return hexV(cx, cy, 25.7, k).map(r2).join(','); }).join(' ');
+      var lo = [4, 5, 0].map(function (k) { return hexV(cx, cy, 25.7, k).map(r2).join(','); }).join(' ');
+      E('polyline', { points: hi }, 'fill:none;stroke:var(--bevel-hi);stroke-width:1.3;stroke-linejoin:round;opacity:.7', combG);
+      E('polyline', { points: lo }, 'fill:none;stroke:var(--cell-edge);stroke-width:1;stroke-linejoin:round;opacity:.45', combG);
+      var h = hash(cx, cy);
+      if (cy <= -15 || (cy === 30 && h < 0.62)) {
+        E('polygon', { points: hexPts(cx, cy, 24) }, 'fill:var(--honey);opacity:.7', combG);
+        E('path', { d: 'M' + r2(cx - 11) + ',' + r2(cy - 7) + ' q4,-6 11,-7' }, 'fill:none;stroke:var(--bevel-hi);stroke-width:1.4;stroke-linecap:round;opacity:.8', combG);
+      } else if ((cy === 75 && h < 0.2) || (cy === 120 && h < 0.12)) {
+        E('polygon', { points: hexPts(cx, cy, 15) }, 'fill:var(--pollen);opacity:.75', combG);
+      } else if (cy === 210) {
+        E('path', { d: hexD(cx, cy, 25) }, 'fill:var(--lid);stroke:var(--lid-edge);stroke-width:.7', broodRow);
+        E('path', { d: 'M' + r2(cx - 11) + ',' + r2(cy - 15) + ' Q' + r2(cx - 3) + ',' + r2(cy - 21) + ' ' + r2(cx + 7) + ',' + r2(cy - 19) },
+          'fill:none;stroke:var(--bevel-hi);stroke-width:1.3;stroke-linecap:round;opacity:.7', broodRow);
+      }
+    }
+  });
+
+  /* ---------- builders ---------- */
+  var LEGS = 'M3,-4 L8,-11 L13,-13.5 M3,4 L8,11 L13,13.5 M0,-5.5 L-2.5,-13 L-6.5,-17 M0,5.5 L-2.5,13 L-6.5,17 M-3,-4.5 L-10,-12 L-16.5,-14.5 M-3,4.5 L-10,12 L-16.5,14.5';
+  var clipMade = {};
+  function makeBee(parent, queen) {
+    var g = E('g', null, null, parent);
+    var abX = queen ? -20 : -15, abRx = queen ? 18.5 : 13, abRy = 8.6;
+    E('path', { d: LEGS }, 'fill:none;stroke:var(--bee-dark);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round', g);
+    var cid = ID + (queen ? 'abq' : 'abw');
+    if (!clipMade[cid]) {
+      var cp = E('clipPath', { id: cid }, null, defs);
+      E('ellipse', { cx: abX, cy: 0, rx: abRx, ry: abRy }, null, cp);
+      clipMade[cid] = 1;
+    }
+    E('ellipse', { cx: abX, cy: 0, rx: abRx, ry: abRy }, 'fill:var(--amber)', g);
+    var st = E('g', { 'clip-path': 'url(#' + cid + ')' }, null, g);
+    var bands = queen ? [[-11, 2.4], [-18, 2.6], [-25, 2.6], [-32, 2.6], [-38.5, 3.4]] : [[-9.4, 3.2], [-15.6, 3.4], [-21.8, 3.4], [-28, 4]];
+    bands.forEach(function (b) { E('rect', { x: b[0] - b[1] / 2, y: -12, width: b[1], height: 24 }, 'fill:var(--bee-band)', st); });
+    E('path', { d: 'M' + r2(abX - abRx * 0.55) + ',' + r2(-abRy * 0.55) + ' Q' + abX + ',' + r2(-abRy - 0.8) + ' ' + r2(abX + abRx * 0.55) + ',' + r2(-abRy * 0.55) },
+      'fill:none;stroke:var(--bevel-hi);stroke-width:1;opacity:.35', st);
+    E('ellipse', { cx: abX, cy: 0, rx: abRx, ry: abRy }, 'fill:none;stroke:var(--bee-dark);stroke-width:.8', g);
+    var wings = [];
+    [-1, 1].forEach(function (s) {
+      var wg = E('g', null, null, g);
+      var ws = 'fill:var(--wing);fill-opacity:.6;stroke:var(--ink-2);stroke-opacity:.5;stroke-width:.55';
+      var fx = queen ? -10 : -11.5, frx = queen ? 11 : 12.5;
+      E('ellipse', { cx: -8, cy: s * 3.6, rx: 7.8, ry: 2.9, transform: 'rotate(' + (-s * 3) + ' 0 ' + (s * 2.5) + ')' }, ws, wg);
+      E('ellipse', { cx: fx, cy: s * 5, rx: frx, ry: 4.3, transform: 'rotate(' + (-s * 7) + ' 0 ' + (s * 2.5) + ')' }, ws, wg);
+      E('path', { d: 'M-1,' + (s * 3.2) + ' Q-9,' + (s * 6.8) + ' ' + (fx - frx + 3) + ',' + (s * 6.6) }, 'fill:none;stroke:var(--ink-2);stroke-width:.45;opacity:.35', wg);
+      wings.push({ g: wg, s: s });
+    });
+    E('circle', { cx: 0, cy: 0, r: queen ? 8 : 7.6 }, 'fill:none;stroke:var(--fuzz);stroke-width:1.6;stroke-dasharray:.8 1.1;opacity:.85', g);
+    E('circle', { cx: 0, cy: 0, r: queen ? 7.2 : 6.8 }, 'fill:var(--fuzz);stroke:var(--bee-dark);stroke-width:.8', g);
+    E('circle', { cx: -0.6, cy: 0, r: 3.3 }, 'fill:var(--bee-dark);opacity:.4', g);
+    E('ellipse', { cx: 9.8, cy: 0, rx: 4.3, ry: 5.5 }, 'fill:var(--bee-dark)', g);
+    [-1, 1].forEach(function (s) {
+      E('ellipse', { cx: 9.6, cy: s * 3.7, rx: 2.9, ry: 1.8, transform: 'rotate(' + (s * 12) + ' 9.6 ' + (s * 3.7) + ')' }, 'fill:var(--eye)', g);
+      E('circle', { cx: 10.6, cy: s * 3.4, r: 0.6 }, 'fill:var(--bevel-hi);opacity:.7', g);
+    });
+    E('path', { d: 'M13,-1.6 Q15.5,-3.5 17,-5.2 L22.5,-7.8 M13,1.6 Q15.5,3.5 17,5.2 L22.5,7.8' },
+      'fill:none;stroke:var(--bee-dark);stroke-width:1;stroke-linecap:round;stroke-linejoin:round', g);
+    return { g: g, wings: wings };
+  }
+  function setWings(b, ang) {
+    b.wings.forEach(function (w) {
+      var v = 'rotate(' + r2(-w.s * ang) + ' 0 ' + (w.s * 2.5) + ')';
+      if (w.g._t !== v) { w.g.setAttribute('transform', v); w.g._t = v; }
+    });
+  }
+
+  function makePupa(parent) {
+    var g = E('g', null, null, parent);
+    var pe = 'stroke:var(--pupa-edge);stroke-width:.8';
+    E('path', { d: 'M4,-3.5 L6,-8 M4,3.5 L6,8 M0,-4.5 L-3,-9.5 M0,4.5 L-3,9.5 M-4,-4 L-9,-9 M-4,4 L-9,9' },
+      'fill:none;stroke:var(--pupa-edge);stroke-width:1.1;stroke-linecap:round', g);
+    E('ellipse', { cx: -15, cy: 0, rx: 13, ry: 8.4 }, 'fill:var(--pupa);' + pe, g);
+    [-8, -13, -18, -23].forEach(function (x) {
+      var hh = 8.4 * Math.sqrt(1 - Math.pow((x + 15) / 13, 2)) - 0.7;
+      E('path', { d: 'M' + x + ',' + r2(-hh) + ' Q' + (x - 1.8) + ',0 ' + x + ',' + r2(hh) }, 'fill:none;stroke:var(--pupa-edge);stroke-width:.6', g);
+    });
+    [-1, 1].forEach(function (s) {
+      E('ellipse', { cx: -6, cy: s * 6.5, rx: 6, ry: 2.4, transform: 'rotate(' + (-s * 15) + ' -6 ' + (s * 6.5) + ')' }, 'fill:var(--pupa);' + pe, g);
+    });
+    E('circle', { cx: 0, cy: 0, r: 6.6 }, 'fill:var(--pupa);' + pe, g);
+    E('ellipse', { cx: 9.6, cy: 0, rx: 4.4, ry: 5.6 }, 'fill:var(--pupa);' + pe, g);
+    var eyes = [-1, 1].map(function (s) {
+      return E('ellipse', { cx: 9.4, cy: s * 3.6, rx: 2.6, ry: 1.7 }, 'fill:oklch(82% 0.06 15)', g);
+    });
+    E('path', { d: 'M12.5,-1.5 Q11,-5 6,-6 M12.5,1.5 Q11,5 6,6' }, 'fill:none;stroke:var(--pupa-edge);stroke-width:.8;stroke-linecap:round', g);
+    return { g: g, eyes: eyes };
+  }
+
+  var MITE_LEGS = (function () {
+    var d = '';
+    [-1, 1].forEach(function (s) {
+      [18, 42, 66, 90].forEach(function (th) {
+        var t = th * RAD, bx = 3.3 * Math.cos(t), by = s * 4.8 * Math.sin(t);
+        var ph = (th - 22) * RAD, len = th === 18 ? 3 : 2.5;
+        d += 'M' + r2(bx) + ',' + r2(by) + ' L' + r2(bx + len * Math.cos(ph)) + ',' + r2(by + s * len * Math.sin(ph)) + ' ';
+      });
+    });
+    return d;
+  })();
+  function makeMite(parent) {
+    var g = E('g', null, null, parent);
+    E('path', { d: MITE_LEGS }, 'fill:none;stroke:var(--mite-edge);stroke-width:.85;stroke-linecap:round', g);
+    E('ellipse', { cx: 3.2, cy: 0, rx: 1, ry: 1.4 }, 'fill:var(--mite-edge)', g);
+    var body = E('ellipse', { cx: 0, cy: 0, rx: 3.3, ry: 4.8 }, 'fill:var(--mite);stroke:var(--mite-edge);stroke-width:.6', g);
+    E('path', { d: 'M-1.8,-3.2 Q0.2,-4.2 1.6,-2.6' }, 'fill:none;stroke:var(--mite-soft);stroke-width:.8;stroke-linecap:round;opacity:.9', g);
+    E('path', { d: 'M-2.6,2.6 Q-3.3,0 -2.6,-2.6' }, 'fill:none;stroke:var(--mite-edge);stroke-width:.5;opacity:.5', g);
+    return { g: g, body: body };
+  }
+
+  /* ---------- featured cells: contents (summer only) ---------- */
+  var brood = E('g', null, null, root);
+
+  // c1: egg standing at the cell base
+  var egg = E('g', null, null, brood);
+  E('ellipse', { cx: 52, cy: 166, rx: 2.1, ry: 5.6, transform: 'rotate(-14 52 166)' }, 'fill:var(--pupa);stroke:var(--pupa-edge);stroke-width:.6', egg);
+  E('ellipse', { cx: 51.3, cy: 163.4, rx: 0.6, ry: 1.8, transform: 'rotate(-14 52 166)' }, 'fill:var(--bevel-hi)', egg);
+
+  // c2: C-shaped larva in a pool of brood food
+  E('ellipse', { cx: 156, cy: 167, rx: 15, ry: 13 }, 'fill:var(--jelly);stroke:var(--pupa-edge);stroke-width:.5;opacity:.95', brood);
+  var larva = E('g', null, null, brood);
+  (function () {
+    var rl = 9.5, pt = function (a, r) { return [r2(r * Math.cos(a * RAD)), r2(r * Math.sin(a * RAD))]; };
+    var p0 = pt(38, rl), p1 = pt(322, rl);
+    var arc = 'M' + p0[0] + ',' + p0[1] + ' A' + rl + ',' + rl + ' 0 1 1 ' + p1[0] + ',' + p1[1];
+    E('path', { d: arc }, 'fill:none;stroke:var(--pupa-edge);stroke-width:10.2;stroke-linecap:round', larva);
+    E('path', { d: arc }, 'fill:none;stroke:var(--pupa);stroke-width:8.6;stroke-linecap:round', larva);
+    for (var a = 62; a <= 300; a += 22) {
+      var u = pt(a, rl - 4.1), v = pt(a, rl + 4.1);
+      E('line', { x1: u[0], y1: u[1], x2: v[0], y2: v[1] }, 'stroke:var(--pupa-edge);stroke-width:.6;opacity:.85', larva);
+    }
+    var hd = pt(327, rl + 0.4);
+    E('circle', { cx: hd[0], cy: hd[1], r: 4.1 }, 'fill:var(--pupa);stroke:var(--pupa-edge);stroke-width:.7', larva);
+    var mo = pt(338, rl + 2.2);
+    E('circle', { cx: mo[0], cy: mo[1], r: 0.9 }, 'fill:var(--lid-tex)', larva);
+  })();
+
+  // c3: capped cell, lid cut away to show the pupa and the breeding mites
+  var C3 = 260;
+  var WIN = [[-19.5, -5], [-15, -9], [-10, -5.5], [-6, -10], [-1, -6], [3, -9.5], [8, -5], [12, -8.5], [16, -4], [19.5, -6.5], [19.5, 11.3], [0, 22.6], [-19.5, 11.3]];
+  var winW = WIN.map(function (q) { return [C3 + q[0], ROWY + q[1]]; });
+  var cpWin = E('clipPath', { id: ID + 'win' }, null, defs);
+  E('path', { d: polyD(winW) }, null, cpWin);
+  var c3in = E('g', { 'clip-path': 'url(#' + ID + 'win)' }, null, brood);
+  E('path', { d: polyD(winW) }, 'fill:var(--cell-shadow)', c3in);
+  E('polyline', { points: WIN.slice(0, 10).map(function (q) { return r2(C3 + q[0]) + ',' + r2(ROWY + q[1] + 1.6); }).join(' ') },
+    'fill:none;stroke:var(--lid-tex);stroke-width:2;stroke-linejoin:round;opacity:.8', c3in);
+  var pupa = makePupa(c3in);
+  setT(pupa.g, C3 - 1, ROWY + 3, 180, 0.7);
+  var eggA = E('ellipse', { cx: C3 - 9, cy: ROWY + 12, rx: 1.5, ry: 2.1, transform: 'rotate(20 ' + (C3 - 9) + ' ' + (ROWY + 12) + ')' }, 'fill:var(--pupa);stroke:var(--pupa-edge);stroke-width:.5', c3in);
+  var eggB = E('ellipse', { cx: C3 + 1, cy: ROWY + 15, rx: 1.5, ry: 2.1, transform: 'rotate(-10 ' + (C3 + 1) + ' ' + (ROWY + 15) + ')' }, 'fill:var(--pupa);stroke:var(--pupa-edge);stroke-width:.5', c3in);
+  var mother3 = makeMite(c3in); setT(mother3.g, C3 + 11, ROWY + 12, -150, 0.85);
+  var daughter3 = makeMite(c3in); setT(daughter3.g, C3 + 1, ROWY + 15, 170, 0.4);
+  var lid3 = E('g', null, null, brood);
+  E('path', { d: hexD(C3, ROWY, 25) + ' ' + polyD(winW), 'fill-rule': 'evenodd' }, 'fill:var(--lid);stroke:var(--lid-edge);stroke-width:.8;stroke-linejoin:round', lid3);
+  lidDeco(lid3, C3, ROWY, true);
+
+  // c4: capped cell that the new bee chews open
+  var C4 = 364;
+  var lid4 = E('g', null, null, brood);
+  E('path', { d: hexD(C4, ROWY, 25) }, 'fill:var(--lid);stroke:var(--lid-edge);stroke-width:.8;stroke-linejoin:round', lid4);
+  lidDeco(lid4, C4, ROWY, false);
+  var holePts = [];
+  for (var hi = 0; hi < 16; hi++) {
+    var ha = hi / 16 * TAU, hr = 19 + (hi % 2 ? -2.4 : 0.6) + (hi % 3 === 0 ? 0.8 : 0);
+    holePts.push([hr * Math.cos(ha), hr * Math.sin(ha)]);
+  }
+  var hole = E('g', null, null, brood);
+  E('path', { d: polyD(holePts) }, 'fill:var(--cell-shadow);stroke:var(--lid-edge);stroke-width:.8;stroke-linejoin:round', hole);
+  E('path', { d: 'M-12,9 Q0,15 12,9' }, 'fill:none;stroke:var(--cell-edge);stroke-width:1;opacity:.6', hole);
+
+  /* ---------- winter tint over the comb ---------- */
+  var coolComb = E('path', { d: combD }, 'fill:var(--cool);opacity:0', root);
+
+  /* ---------- time ruler under the featured row, and the stage spotlight ---------- */
+  var ruler = E('g', null, null, root);
+  E('line', { x1: 30, y1: 213, x2: 402, y2: 213 }, 'stroke:var(--rule-2);stroke-width:.8', ruler);
+  E('path', { d: 'M409,213 L401,209.6 L401,216.4 Z' }, 'fill:var(--rule-2)', ruler);
+  CELLS.forEach(function (x) { E('circle', { cx: x, cy: 213, r: 1.8 }, 'fill:var(--rule-2)', ruler); });
+  var spot = E('polygon', { points: hexPts(0, 0, 31.5) }, 'fill:none;stroke:var(--ink-2);stroke-width:1.3;stroke-linejoin:round', root);
+  var marker = E('circle', { cx: 0, cy: 213, r: 3.3 }, 'fill:var(--ink-2);stroke:var(--paper);stroke-width:1.2', root);
+
+  /* ---------- forager route ---------- */
+  var FP = [[400, 96], [462, 58], [556, 54], [590, 104]];
+  var route = E('path', { d: 'M' + FP[0] + ' C' + FP[1] + ' ' + FP[2] + ' ' + FP[3] + ' L588,160' },
+    'fill:none;stroke:var(--rule-2);stroke-width:.9;stroke-dasharray:2 4;stroke-linecap:round', root);
+
+  /* ---------- bees ---------- */
+  var beesG = E('g', null, null, root);
+  var H3 = makeBee(beesG, false);
+  var queen = makeBee(beesG, true);
+  var nurse = makeBee(beesG, false);
+  var H1 = makeBee(beesG, false);
+  var H2 = makeBee(beesG, false);
+  var WB1 = makeBee(beesG, false), WB2 = makeBee(beesG, false); // extra bees that join the winter cluster
+  var cpEm = E('clipPath', { id: ID + 'em' }, null, defs);
+  E('rect', { x: 0, y: 0, width: 640, height: 151 }, null, cpEm);
+  E('circle', { cx: C4, cy: ROWY, r: 19.5 }, null, cpEm);
+  var bWrap = E('g', null, null, beesG);
+  var B = makeBee(bWrap, false);
+
+  var POSE = {
+    queenRest: { x: 70, y: 64, a: -40 }, queenLay: { x: 52, y: 140, a: -90 }, queenWin: { x: 252, y: 100, a: -90 },
+    nurseRest: { x: 160, y: 82, a: 105 }, nurseFeed: { x: 156, y: 113, a: 90 }, nurseWin: { x: 222, y: 120, a: 30 },
+    H1: { x: 225, y: 62, a: 165 }, H1w: { x: 216, y: 80, a: -40 },
+    H2: { x: 318, y: 66, a: 15 }, H2w: { x: 288, y: 82, a: -140 },
+    H3: { x: 104, y: 108, a: 190 }, H3w: { x: 284, y: 122, a: 150 },
+    WB1: { x: 252, y: 152, a: -90 }, WB2: { x: 190, y: 102, a: 5 }
+  };
+
+  /* ---------- mites riding on bees ---------- */
+  var mitesG = E('g', null, null, root);
+  var mH1 = makeMite(mitesG), mH2 = makeMite(mitesG), mH3 = makeMite(mitesG);
+  var mS = makeMite(mitesG);           // the story mite: rides the nurse, slips into the larva cell
+  var mW = makeMite(mitesG);           // winter: one more mite on a clustered bee
+  var mB1 = makeMite(mitesG), mB2 = makeMite(mitesG); // mother + daughter leaving with the new bee
+
+  /* ---------- treatment: drops and rings ---------- */
+  var DROP = 'M0,-5 C1.6,-2 3,0 3,1.8 A3,3 0 0 1 -3,1.8 C-3,0 -1.6,-2 0,-5 Z';
+  var doseG = E('g', null, null, root);
+  var riders = [mH1, mH2, mH3, mS, mW].map(function (m) {
+    return { m: m, ring: E('circle', { cx: 0, cy: 0, r: 6 }, 'fill:none;stroke:var(--accent);stroke-width:1.3;opacity:0', doseG),
+             drop: E('path', { d: DROP }, 'fill:var(--accent);opacity:0', doseG) };
+  });
+  var blocked = [[C3 + 18, ROWY - 25 + 18 / 21.65 * 12.5], [C4 - 8, ROWY - 25 + 8 / 21.65 * 12.5]].map(function (q) {
+    return { x: q[0], y: q[1], drop: E('path', { d: DROP }, 'fill:var(--accent);opacity:0', doseG) };
+  });
+
+  /* ---------- labels ---------- */
+  var labelsG = E('g', null, null, root);
+  var leaders = E('g', null, null, labelsG);
+  var mitesLead = E('line', null, 'stroke:var(--mite-ink);stroke-width:.8;stroke-dasharray:2 2', leaders);
+  var doseLead = E('line', null, 'stroke:var(--accent);stroke-width:.8;stroke-dasharray:2 2', leaders);
+  var pupaLead = E('g', null, null, leaders);
+
+  function textW(node, s, size) {
+    var w = 0;
+    try { w = node.getComputedTextLength(); } catch (e) { w = 0; }
+    if (!(w > 0)) {
+      w = 0;
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        w += (c >= 0x2e80 ? 1.0 : c === 32 ? 0.28 : (c >= 65 && c <= 90) ? 0.64 : 0.53) * size;
+      }
+    }
+    return w;
+  }
+  function splitText(s) {
+    var mid = s.length / 2, best = -1, d = 1e9, i;
+    for (i = 1; i < s.length - 1; i++) {
+      var ch = s[i];
+      if (ch === ' ' || ch === '，' || ch === '：' || ch === '、' || ch === ',') {
+        if (Math.abs(i - mid) < d) { d = Math.abs(i - mid); best = i; }
+      }
+    }
+    if (best < 0) best = Math.round(mid);
+    var cut = s[best] === ' ' ? best : best + 1;
+    return [s.slice(0, cut).trim(), s.slice(cut).trim()];
+  }
+  var boxes = [];
+  function label(key, x, y, o) {
+    o = o || {};
+    var s = L(key), size = o.size || 12.5, lh = size * 1.22;
+    var g = E('g', null, null, labelsG);
+    var style = 'font-size:' + size + 'px;font-weight:' + (o.weight || 500) + ';fill:' + (o.color || 'var(--ink)') + ';letter-spacing:.01em';
+    var anchor = o.anchor || 'start';
+    var probe = E('text', { x: x, y: y, 'text-anchor': anchor }, style, g);
+    probe.textContent = s;
+    var lines = [s], ws = [textW(probe, s, size)];
+    if (o.maxW && ws[0] > o.maxW && s.length > 3) {
+      lines = splitText(s);
+      probe.textContent = lines[0];
+      ws = [textW(probe, lines[0], size)];
+      var t2 = E('text', { x: x, y: r2(y + lh), 'text-anchor': anchor }, style, g);
+      t2.textContent = lines[1];
+      ws.push(textW(t2, lines[1], size));
+    }
+    var wmax = Math.max.apply(null, ws);
+    var x0 = anchor === 'middle' ? x - wmax / 2 : x, x1 = x0 + wmax;
+    var y0 = y - size * 0.9, y1 = y + (lines.length - 1) * lh + size * 0.28;
+    if (o.chip) {
+      var rect = E('rect', { x: r2(x0 - 4), y: r2(y0 - 2), width: r2(wmax + 8), height: r2(y1 - y0 + 4), rx: 3 },
+        'fill:var(--paper);fill-opacity:.92;stroke:' + (o.chipStroke || 'var(--rule)') + ';stroke-width:.7', null);
+      g.insertBefore(rect, g.firstChild);
+      x0 -= 4; x1 += 4; y0 -= 2; y1 += 2;
+    }
+    var b = { key: key, g: g, x0: x0, y0: y0, x1: x1, y1: y1, group: o.group || 'summer' };
+    boxes.push(b);
+    return b;
+  }
+
+  var lb = {
+    queen:   label('queen', 16, 27, { chip: true, weight: 600, maxW: 120 }),
+    mites:   label('mites', 150, 27, { chip: true, weight: 600, color: 'var(--mite-ink)', maxW: 136, group: 'both' }),
+    dose:    label('dose', 296, 27, { chip: true, weight: 600, color: 'var(--accent)', chipStroke: 'var(--accent)', maxW: 166, group: 'both' }),
+    slip:    label('slip', 184, 104, { chip: true, size: 12, color: 'var(--mite-ink)', maxW: 150 }),
+    pupa:    label('pupa', 205, 127, { chip: true, size: 12, anchor: 'middle', maxW: 60 }),
+    hive:    label('hive', 440, 128, { chip: true, weight: 600, anchor: 'middle', maxW: 64 }),
+    forager: label('forager', 548, 28, { weight: 600, anchor: 'middle', maxW: 120 }),
+    dies:    label('dies', 590, 200, { size: 12, anchor: 'middle', color: 'var(--muted)', maxW: 90 }),
+    harm:    label('harm', 486, 228, { size: 12, color: 'var(--ink-2)', maxW: 148 }),
+    egg:     label('egg', 52, 230, { weight: 600, anchor: 'middle', maxW: 90 }),
+    larva:   label('larva', 156, 230, { weight: 600, anchor: 'middle', maxW: 96 }),
+    capped:  label('capped', 260, 230, { weight: 600, anchor: 'middle', maxW: 120 }),
+    cappedSub: label('cappedSub', 260, 245, { size: 12, anchor: 'middle', color: 'var(--muted)', maxW: 120 }),
+    out:     label('out', 338, 230, { weight: 600, color: 'var(--mite-ink)', maxW: 128 }),
+    winter:  label('winter', 238, 236, { weight: 600, anchor: 'middle', color: 'var(--ink-2)', maxW: 440, group: 'winter' })
+  };
+  // pupa leader (static)
+  E('line', { x1: r2(lb.pupa.x1 - 6), y1: r2(lb.pupa.y1), x2: C3 + 4, y2: ROWY + 2 }, 'stroke:var(--ink-2);stroke-width:.7', pupaLead);
+  E('circle', { cx: C3 + 4, cy: ROWY + 2, r: 1.3 }, 'fill:var(--ink-2)', pupaLead);
+
+  // layout self-check (development aid; silent when everything fits)
+  (function () {
+    var warn = (window.console && console.warn) ? console.warn.bind(console) : function () {};
+    boxes.forEach(function (a, i) {
+      if (a.x0 < 0 || a.x1 > 640 || a.y0 < 0 || a.y1 > 260) warn('life scene: label outside viewBox', a.key, a);
+      boxes.slice(i + 1).forEach(function (b) {
+        var coexist = !((a.group === 'winter' && b.group === 'summer') || (a.group === 'summer' && b.group === 'winter'));
+        if (coexist && a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) warn('life scene: labels overlap', a.key, b.key);
+      });
+    });
+  })();
+
+  /* ---------- update ---------- */
+  var w = null, lastNow = 0, emClip = null;
+
+  function update(p, broodOn, instant) {
+    p = +p; if (!isFinite(p)) p = 0;
+    p = ((p % 1) + 1) % 1;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var target = broodOn === false ? 1 : 0;
+    if (w === null || instant) w = target;
+    else {
+      var dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+      w += (target - w) * (1 - Math.exp(-dt / 0.5));
+      if (Math.abs(target - w) < 0.002) w = target;
+    }
+    lastNow = now;
+    var Wt = ease(w), S = 1 - w;
+
+    /* season washes */
+    setO(coolAll, 0.15 * w);
+    setO(coolComb, 0.42 * w);
+    setO(brood, S);
+    setO(broodRow, S);
+    setO(route, 0.85 * S);
+
+    /* queen: walks down at the end of the loop, lays at p = 0, walks back */
+    var qk = p >= 0.9 ? seg(p, 0.9, 0.98) : p < 0.05 ? 1 : 1 - seg(p, 0.05, 0.14);
+    var qP = mixPose(POSE.queenRest, POSE.queenLay, qk);
+    var qb = 1.1 * wave(p, 2, 0.15) * (1 - qk);
+    qP.x += qb * Math.cos(qP.a * RAD); qP.y += qb * Math.sin(qP.a * RAD);
+    qP = mixPose(qP, POSE.queenWin, Wt);
+    qP.a += 2.2 * wave(p, 9, 0.05) * w;
+    setT(queen.g, qP.x, qP.y, qP.a, 1);
+
+    /* nurse: feeds the larva in c2, carrying the story mite */
+    var nk = Math.min(seg(p, 0.07, 0.12), 1 - seg(p, 0.2, 0.27));
+    var nP = mixPose(POSE.nurseRest, POSE.nurseFeed, nk);
+    nP.y += 1.2 * wave(p, 30, 0) * nk * (1 - Wt) * (p > 0.12 && p < 0.2 ? 1 : 0);
+    nP = mixPose(nP, POSE.nurseWin, Wt);
+    nP.a += 2.2 * wave(p, 9, 0.4) * w + 2 * wave(p, 3, 0.2) * S * (1 - nk);
+    setT(nurse.g, nP.x, nP.y, nP.a, 1);
+
+    /* other hive bees */
+    var hP = [[H1, POSE.H1, POSE.H1w, 2, 0.1, mH1, -15, 3.2, 12], [H2, POSE.H2, POSE.H2w, 3, 0.45, mH2, -14, -3, -10], [H3, POSE.H3, POSE.H3w, 2, 0.75, mH3, -16, 2.5, 8]].map(function (h) {
+      var P = mixPose(h[1], h[2], Wt);
+      var bob = 1.2 * wave(p, h[3], h[4]) * S;
+      P.x += bob * Math.cos(P.a * RAD); P.y += bob * Math.sin(P.a * RAD);
+      P.a += 2.5 * wave(p, h[3] + 1, h[4] + 0.3) * S + 2.2 * wave(p, 9, h[4]) * w;
+      setT(h[0].g, P.x, P.y, P.a, 1);
+      var m = toWorld(P, h[6], h[7]);
+      setT(h[5].g, m.x, m.y, P.a + h[8], 0.95);
+      return m;
+    });
+    var wbP = [[WB1, POSE.WB1, 0.6], [WB2, POSE.WB2, 0.85]].map(function (h) {
+      var P = { x: h[1].x, y: h[1].y, a: h[1].a + 2.2 * wave(p, 9, h[2]), s: 1 };
+      setT(h[0].g, P.x, P.y, P.a, 1);
+      setO(h[0].g, w);
+      return P;
+    });
+    var mwPos = toWorld(wbP[0], -15, -3);
+    setT(mW.g, mwPos.x, mwPos.y, wbP[0].a - 8, 0.95);
+    setO(mW.g, w);
+
+    /* story mite */
+    var abd = toWorld(nP, -15, 3.5), msX, msY, msA, msS, msO, onBee;
+    var END = { x: 166, y: 177 }, CTRL = { x: 173, y: 128 };
+    if (p < 0.18 || p >= 0.86) {
+      msX = abd.x; msY = abd.y; msA = nP.a; msS = 0.95; msO = p >= 0.86 ? seg(p, 0.86, 0.95) : 1; onBee = 1;
+    } else if (p < 0.27) {
+      var t = seg(p, 0.18, 0.27), it = 1 - t;
+      msX = it * it * abd.x + 2 * it * t * CTRL.x + t * t * END.x;
+      msY = it * it * abd.y + 2 * it * t * CTRL.y + t * t * END.y;
+      msA = lerpAng(nP.a, 120, t); msS = lerp(0.95, 0.85, t); msO = 1; onBee = 1 - t;
+    } else {
+      msX = END.x; msY = END.y; msA = 120; msS = 0.85; msO = p < 0.37 ? 1 - c01((p - 0.32) / 0.05) : 0; onBee = 0;
+    }
+    msX = lerp(msX, abd.x, Wt); msY = lerp(msY, abd.y, Wt); msA = lerpAng(msA, nP.a, Wt);
+    msS = lerp(msS, 0.95, Wt); msO = lerp(msO, 1, Wt); onBee = lerp(onBee, 1, Wt);
+    setT(mS.g, msX, msY, msA, msS);
+    setO(mS.g, msO);
+
+    /* featured cells */
+    setO(egg, p < 0.05 ? 0 : 1);
+    var lb2 = 1 + 0.035 * wave(p, 6, 0);
+    larva.setAttribute('transform', 'translate(156 166) scale(' + r2(lb2 * 100) / 100 + ')');
+
+    setO(mother3.g, win(p, 0.345, 0.58));
+    setO(eggB, win(p, 0.405, 0.465));
+    setO(eggA, win(p, 0.425, 0.58));
+    var dg = seg(p, 0.45, 0.55);
+    setT(daughter3.g, C3 + 1, ROWY + 15.5, 170, lerp(0.4, 0.74, dg));
+    setO(daughter3.g, win(p, 0.465, 0.58));
+    daughter3.body.style.fill = 'color-mix(in oklch, var(--mite) ' + Math.round(100 * seg(p, 0.47, 0.555)) + '%, var(--mite-soft))';
+    var eyeK = p < 0.37 ? 0 : p < 0.56 ? seg(p, 0.37, 0.56) : p < 0.66 ? 1 : 1 - seg(p, 0.66, 0.82);
+    var eyeC = 'color-mix(in oklch, oklch(30% 0.05 330) ' + Math.round(eyeK * 100) + '%, oklch(82% 0.06 15))';
+    if (pupa._e !== eyeC) { pupa.eyes.forEach(function (e) { e.style.fill = eyeC; }); pupa._e = eyeC; }
+
+    var hs = p < 0.58 ? 0 : seg(p, 0.58, 0.635);
+    setT(hole, C4, ROWY, 0, Math.max(0.001, hs));
+    setO(hole, p < 0.58 ? 0 : 1 - seg(p, 0.9, 0.97));
+
+    /* the new bee: emerges from c4, works as a hive bee, forages, dies */
+    var bp = null;
+    if (p >= 0.61 && p < 0.99) {
+      if (p < 0.665) { var t1 = seg(p, 0.61, 0.665); bp = { x: C4, y: lerp(172, 148, t1), a: -90, s: lerp(0.62, 0.85, t1), o: c01((p - 0.61) / 0.025), wg: 0 }; }
+      else if (p < 0.73) { var t2 = seg(p, 0.665, 0.73); bp = { x: lerp(C4, 382, t2), y: lerp(148, 120, t2), a: lerp(-90, -50, t2), s: lerp(0.85, 1, t2), o: 1, wg: 0 }; }
+      else if (p < 0.8) { var t3 = seg(p, 0.73, 0.79); bp = { x: lerp(382, 400, t3), y: lerp(120, 96, t3), a: lerp(-50, -20, t3), s: 1, o: 1, wg: 0 }; }
+      else if (p < 0.9) {
+        var t4 = seg(p, 0.8, 0.9), u4 = 1 - t4;
+        var bx = u4 * u4 * u4 * FP[0][0] + 3 * u4 * u4 * t4 * FP[1][0] + 3 * u4 * t4 * t4 * FP[2][0] + t4 * t4 * t4 * FP[3][0];
+        var by = u4 * u4 * u4 * FP[0][1] + 3 * u4 * u4 * t4 * FP[1][1] + 3 * u4 * t4 * t4 * FP[2][1] + t4 * t4 * t4 * FP[3][1];
+        var dx = 3 * u4 * u4 * (FP[1][0] - FP[0][0]) + 6 * u4 * t4 * (FP[2][0] - FP[1][0]) + 3 * t4 * t4 * (FP[3][0] - FP[2][0]);
+        var dy = 3 * u4 * u4 * (FP[1][1] - FP[0][1]) + 6 * u4 * t4 * (FP[2][1] - FP[1][1]) + 3 * t4 * t4 * (FP[3][1] - FP[2][1]);
+        var tan = Math.atan2(dy, dx) / RAD;
+        bp = { x: bx, y: by, a: lerpAng(-20, tan, c01(t4 / 0.12)), s: 1, o: 1, wg: c01((p - 0.8) / 0.02) };
+      } else {
+        var t5 = seg(p, 0.9, 0.96), endTan = Math.atan2(FP[3][1] - FP[2][1], FP[3][0] - FP[2][0]) / RAD;
+        bp = { x: lerp(590, 588, t5), y: lerp(104, 160, t5), a: lerpAng(endTan, 130, t5), s: 1, o: 1 - c01((p - 0.955) / 0.035), wg: 1 - c01((p - 0.9) / 0.03) };
+      }
+    }
+    var wantClip = !!bp && p < 0.7;
+    if (wantClip !== emClip) {
+      if (wantClip) bWrap.setAttribute('clip-path', 'url(#' + ID + 'em)'); else bWrap.removeAttribute('clip-path');
+      emClip = wantClip;
+    }
+    if (bp) {
+      setT(B.g, bp.x, bp.y, bp.a, bp.s);
+      setO(B.g, bp.o * S);
+      var flap = bp.wg * (64 + 16 * Math.sin(now / 21));
+      setWings(B, flap);
+      var m1 = toWorld(bp, -12, -3.5), m2 = toWorld(bp, -19.5, 3);
+      setT(mB1.g, m1.x, m1.y, bp.a + 15, 0.92 * bp.s);
+      setT(mB2.g, m2.x, m2.y, bp.a - 12, 0.92 * bp.s);
+      setO(mB1.g, bp.o * bp.o * S); setO(mB2.g, bp.o * bp.o * S);
+    } else {
+      setO(B.g, 0); setO(mB1.g, 0); setO(mB2.g, 0);
+    }
+
+    /* treatment: drops reach the mites on bees; lids stop the rest */
+    var rPos = [hP[0], hP[1], hP[2], { x: msX, y: msY }, mwPos];
+    var rRide = [1, 1, 1, onBee * (msO > 0.5 ? 1 : msO * 2), w];
+    riders.forEach(function (r, i) {
+      var t0 = 0.42 + i * 0.009, pos = rPos[i], ride = rRide[i];
+      var ft = (p - t0) / 0.05;
+      if (ft > 0 && ft < 1) {
+        setT(r.drop, pos.x, lerp(38, pos.y - 7, ft * ft), 0, 1);
+        setO(r.drop, Math.min(1, ft / 0.15) * ride * 0.9);
+      } else setO(r.drop, 0);
+      var u = (p - t0 - 0.05) / 0.09;
+      if (u > 0 && u < 1) {
+        r.ring.setAttribute('cx', r2(pos.x)); r.ring.setAttribute('cy', r2(pos.y));
+        r.ring.setAttribute('r', r2(4.5 + 6 * ease(u)));
+        setO(r.ring, (1 - u) * ride);
+      } else setO(r.ring, 0);
+      var tint = (u > 0 && u < 1) ? Math.round(55 * Math.sin(Math.PI * u) * ride) : 0;
+      if (r.m._tint !== tint) {
+        r.m.body.style.fill = tint ? 'color-mix(in oklch, var(--accent) ' + tint + '%, var(--mite))' : 'var(--mite)';
+        r.m._tint = tint;
+      }
+    });
+    blocked.forEach(function (b, i) {
+      var t0 = 0.425 + i * 0.012, ft = (p - t0) / 0.05;
+      if (ft > 0 && ft < 1) {
+        setT(b.drop, b.x, lerp(38, b.y - 4, ft * ft), 0, 1);
+        setO(b.drop, Math.min(1, ft / 0.15) * 0.9 * S);
+      } else if (ft >= 1 && ft < 1.8) {
+        b.drop.setAttribute('transform', 'translate(' + r2(b.x) + ' ' + r2(b.y - 1.2) + ') scale(1.6 0.35)'); b.drop._t = null;
+        setO(b.drop, (1 - (ft - 1) / 0.8) * 0.9 * S);
+      } else setO(b.drop, 0);
+    });
+
+    /* stage spotlight + ruler marker */
+    var sx;
+    if (p < 0.06) sx = CELLS[0];
+    else if (p < 0.1) sx = lerp(CELLS[0], CELLS[1], seg(p, 0.06, 0.1));
+    else if (p < 0.32) sx = CELLS[1];
+    else if (p < 0.37) sx = lerp(CELLS[1], CELLS[2], seg(p, 0.32, 0.37));
+    else if (p < 0.56) sx = CELLS[2];
+    else if (p < 0.61) sx = lerp(CELLS[2], CELLS[3], seg(p, 0.56, 0.61));
+    else if (p < 0.85) sx = CELLS[3];
+    else sx = CELLS[0];
+    var so = p < 0.72 ? 1 : p < 0.78 ? 1 - seg(p, 0.72, 0.78) : p < 0.94 ? 0 : seg(p, 0.94, 1);
+    setT(spot, sx, ROWY, 0, 1); setO(spot, 0.6 * so * S);
+    marker.setAttribute('cx', r2(sx)); setO(marker, so * S);
+    setO(ruler, S);
+
+    /* labels: the current step is ink-strong, the rest stay readable but quiet */
+    function em(a) { return 0.6 + 0.4 * a; }
+    setO(lb.queen.g, em(win(p, -0.07, 0.1)) * S);
+    setO(lb.egg.g, em(win(p, -0.02, 0.09)) * S);
+    setO(lb.larva.g, em(win(p, 0.07, 0.34)) * S);
+    setO(lb.slip.g, em(win(p, 0.16, 0.36)) * S);
+    var capA = em(win(p, 0.34, 0.6)) * S;
+    setO(lb.capped.g, capA); setO(lb.cappedSub.g, capA); setO(lb.pupa.g, capA); setO(pupaLead, capA);
+    setO(lb.out.g, em(win(p, 0.58, 0.76)) * S);
+    setO(lb.hive.g, em(win(p, 0.68, 0.82)) * S);
+    setO(lb.forager.g, em(win(p, 0.79, 0.92)) * S);
+    var dieA = em(win(p, 0.89, 1.0)) * S;
+    setO(lb.dies.g, dieA); setO(lb.harm.g, dieA);
+    var doseA = lerp(win(p, 0.4, 0.6), 1, w);
+    setO(lb.dose.g, 0.55 + 0.45 * doseA);
+    setO(lb.mites.g, 1);
+    setO(lb.winter.g, w);
+
+    /* leaders follow their bees */
+    var mT = hP[0], dT = hP[1];
+    var mx0 = Math.min(Math.max(mT.x, lb.mites.x0 + 8), lb.mites.x1 - 8);
+    mitesLead.setAttribute('x1', r2(mx0)); mitesLead.setAttribute('y1', r2(lb.mites.y1));
+    mitesLead.setAttribute('x2', r2(mT.x)); mitesLead.setAttribute('y2', r2(mT.y - 5));
+    var dx0 = Math.min(Math.max(dT.x, lb.dose.x0 + 8), lb.dose.x1 - 8);
+    doseLead.setAttribute('x1', r2(dx0)); doseLead.setAttribute('y1', r2(lb.dose.y1));
+    doseLead.setAttribute('x2', r2(dT.x)); doseLead.setAttribute('y2', r2(dT.y - 5));
+    setO(doseLead, 0.35 + 0.65 * doseA);
+  }
+
+  update(0, true, true);
+  return { update: update };
+}
+</script>
+
+<script>
+(function () {
+  var LABELS = {
+    en: { egg: 'Egg', larva: 'Larva', capped: 'Capped cell', cappedSub: 'day 9 to 21', pupa: 'Pupa', hive: 'Hive bee', forager: 'Forager', dies: 'dies', queen: 'Queen lays', mites: 'Mites on bees', slip: 'slips in before capping', out: '1 in, about 1.4 out', dose: 'a dose only reaches these', harm: 'more mites, foragers die sooner', winter: 'Winter: no brood, every mite is on a bee' },
+    zh: { egg: '卵', larva: '幼虫', capped: '封盖巢房', cappedSub: '第 9–21 天', pupa: '蛹', hive: '内勤蜂', forager: '采集蜂', dies: '死亡', queen: '蜂王产卵', mites: '蜂身上的螨', slip: '封盖前钻进去', out: '进 1 只，出约 1.4 只', dose: '药只打得到这里', harm: '螨越多，采集蜂死得越快', winter: '冬天：没有幼虫，螨全在蜂身上' }
+  };
+  var svg = document.getElementById('life');
+  var lang = 'en', brood = true, speed = 1, p = 0, last = performance.now();
+  var scene = createLifeScene(svg, LABELS[lang]);
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var pread = document.getElementById('pread');
+  var seasonBtn = document.getElementById('season');
+
+  function frame(now) {
+    var dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+    if (reduce.matches) scene.update(0.5, brood, true);
+    else { p = (p + dt * speed / 10) % 1; scene.update(p, brood); }
+    pread.textContent = 'p = ' + (reduce.matches ? 0.5 : p).toFixed(2);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  seasonBtn.addEventListener('click', function () {
+    brood = !brood;
+    seasonBtn.textContent = brood ? 'Season: brood (Apr to Oct)' : 'Season: winter (no brood)';
+  });
+  document.getElementById('lang').addEventListener('click', function (e) {
+    lang = lang === 'en' ? 'zh' : 'en';
+    e.target.textContent = lang === 'en' ? '中文' : 'English';
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    scene = createLifeScene(svg, LABELS[lang]);
+    scene.update(reduce.matches ? 0.5 : p, brood, true);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-speed]'), function (b) {
+    b.addEventListener('click', function () {
+      speed = parseFloat(b.getAttribute('data-speed'));
+      Array.prototype.forEach.call(document.querySelectorAll('[data-speed]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

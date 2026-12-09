@@ -1,0 +1,12 @@
+# Local simulation run directories and logs
+/outputs/*.log
+/outputs/cache/*.tmp
+/.venv*/
+/.pytest_cache/
+/.cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+/outputs/sensitivity-smoke/
+/outputs/sensitivity-round1/progress.jsonl
+/outputs/sensitivity-round1/results.tmp

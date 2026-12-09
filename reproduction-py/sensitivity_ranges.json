@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "study": "round1-demographic-uncertainty",
+  "seed": 20261112,
+  "joint_draws": 32,
+  "years": 10,
+  "source_commit": "238a1e4be03eaeec08ebfc8c86350fdef0a70a0d",
+  "description": "Initial screening, not parameter estimation. U = unresolved; R = evidence-constrained; D = design; N = normalisation; I = inactive. Range basis is separate from parameter status. No exploration interval is a confidence interval or a probability distribution of real colonies.",
+  "parameters": [
+    {
+      "key": "L",
+      "symbol": "L_0",
+      "status": "U",
+      "baseline": 2000,
+      "low": 1000,
+      "high": 3000,
+      "scale": "linear",
+      "units": "bees/day",
+      "basis": "exploratory",
+      "source": "Khoury 2011; 10.1371/journal.pone.0018491",
+      "reason": "Original 2000 is a nonseasonal capacity choice; 0.5-1.5 times that value is our exploration envelope, not measured queen output. Here L_0 is the annual-mean eclosion capacity; peak capacity is L_0(1+epsilon).",
+      "coverage": "round1"
+    },
+    {
+      "key": "w",
+      "symbol": "w",
+      "status": "U",
+      "baseline": 27000,
+      "low": 13500,
+      "high": 54000,
+      "scale": "log",
+      "units": "bees",
+      "basis": "exploratory",
+      "source": "Khoury 2011; 10.1371/journal.pone.0018491; Harbo 1986; 10.1080/00218839.1986.11100687",
+      "reason": "27000 was selected, not empirically fitted; 0.5-2 times baseline is our screen. Harbo supports a size-dependent brood response, not these endpoints or our emergence equation.",
+      "coverage": "round1"
+    },
+    {
+      "key": "alpha",
+      "symbol": "alpha",
+      "status": "U",
+      "baseline": 0.25,
+      "low": 0.125,
+      "high": 0.5,
+      "scale": "log",
+      "units": "1/day",
+      "basis": "exploratory",
+      "source": "Khoury 2011; Huang and Robinson 1996; 10.1007/s002650050276",
+      "reason": "Baseline motivated by earliest foraging at about four days; the reciprocal is not a measured constant transition hazard. Half-to-double envelope is ours.",
+      "coverage": "round1"
+    },
+    {
+      "key": "sigma",
+      "symbol": "sigma",
+      "status": "U",
+      "baseline": 0.75,
+      "low": 0.375,
+      "high": 1.5,
+      "scale": "log",
+      "units": "1/day",
+      "basis": "exploratory",
+      "source": "Khoury 2011; Leoncini et al. 2004; 10.1073/pnas.0407652101",
+      "reason": "0.75 imposes reversion above a one-third forager fraction; inhibition has empirical support but neither this slope nor our half-to-double envelope is measured. Alpha and sigma vary independently in the joint screen; the implied reversion ratio is saved.",
+      "coverage": "round1"
+    },
+    {
+      "key": "m",
+      "symbol": "m",
+      "status": "R",
+      "baseline": 0.1,
+      "low": 0.11494252873563218,
+      "high": 0.13513513513513514,
+      "scale": "linear",
+      "units": "1/day",
+      "basis": "literature-informed conversion",
+      "source": "Prado et al. 2020; 10.1098/rsos.200998; Booton 2017; 10.1016/j.jtbi.2017.03.009",
+      "reason": "Endpoints are reciprocals of observed 8.7 and 7.4 calendar-day mean foraging stages, conditional on constant exponential mortality. Not confidence bounds or universal hazards. Booton's chosen-small 0.1 baseline lies outside this interval; the original Khoury 0.24 remains a separate reproduction setting.",
+      "coverage": "round1"
+    },
+    {
+      "key": "k",
+      "symbol": "k",
+      "status": "U",
+      "baseline": 0.1,
+      "low": 0.01,
+      "high": 1,
+      "scale": "log",
+      "units": "bees",
+      "basis": "exploratory",
+      "source": "Booton 2017 Table 1; 10.1016/j.jtbi.2017.03.009",
+      "reason": "Arbitrary social-inhibition offset; our 0.1-10 times baseline checks numerical/low-population sensitivity, not a biological range.",
+      "coverage": "round1"
+    },
+    {
+      "key": "gamma",
+      "symbol": "gamma (crowding)",
+      "status": "U",
+      "baseline": 1e-7,
+      "low": 0,
+      "high": 4e-7,
+      "scale": "linear",
+      "units": "1/(bee day)",
+      "basis": "exploratory",
+      "source": "Booton 2017; Harbo 1993; 10.1093/jee/86.6.1672",
+      "reason": "Chosen-small original coefficient; zero-to-four-times screen is ours. Harbo measured bees per hive volume and adult survival; it does not fit gamma*N*H or justify H-only mortality.",
+      "coverage": "round1"
+    },
+    {
+      "key": "eps",
+      "symbol": "epsilon (seasonal amplitude)",
+      "status": "U",
+      "baseline": 0.6,
+      "low": 0.2,
+      "high": 1,
+      "scale": "linear",
+      "units": "dimensionless",
+      "basis": "exploratory",
+      "source": "Seasonal scenario; MUST-B data 10.5281/zenodo.4953761 are a future fitting source",
+      "reason": "0.2-1.0 is our relative-capacity modulation envelope, permitting a zero winter minimum at 1.0. No empirical fit has established either endpoint or baseline.",
+      "coverage": "round1"
+    },
+    {
+      "key": "psi",
+      "symbol": "psi",
+      "status": "U",
+      "baseline": 172,
+      "low": 142,
+      "high": 202,
+      "scale": "linear",
+      "units": "day of year (Jan 1 = 0)",
+      "basis": "exploratory",
+      "source": "Seasonal scenario; MUST-B 10.2903/sp.efsa.2021.EN-6695",
+      "reason": "Our plus/minus 30-day screen around day 172. Peak eclosion capacity, not observed queen laying or the guaranteed peak of E(t,N).",
+      "coverage": "round1"
+    },
+    {
+      "key": "capped_days",
+      "symbol": "1/s_e",
+      "status": "R",
+      "baseline": 11.75,
+      "low": 11,
+      "high": 12.5,
+      "scale": "linear",
+      "units": "days",
+      "basis": "exploratory around literature anchor",
+      "source": "Martin 1998; 10.1016/S0304-3800(98)00059-3",
+      "reason": "11.75-day worker sealed period is sourced; 11.0-12.5 endpoints are our tolerance envelope, not a reported empirical interval. One exponential compartment approximates a developmental delay.",
+      "coverage": "round1"
+    },
+    {
+      "key": "delta",
+      "symbol": "delta",
+      "status": "R",
+      "baseline": 0.006,
+      "low": 0.0045,
+      "high": 0.0076,
+      "scale": "linear",
+      "units": "1/day",
+      "basis": "published study-mean envelope",
+      "source": "Martin 1998 Table 1; 10.1016/S0304-3800(98)00059-3",
+      "reason": "Summer phoretic mortality study means span 0.0045-0.0076; these are not confidence limits. Small daily death fractions are approximated as continuous hazards. Acts on V_P, not V_R.",
+      "coverage": "round1"
+    },
+    {
+      "key": "delta_w",
+      "symbol": "delta_w",
+      "status": "R",
+      "baseline": 0.002,
+      "low": 0.0012,
+      "high": 0.0041,
+      "scale": "linear",
+      "units": "1/day",
+      "basis": "published study-mean envelope",
+      "source": "Martin 1998 Table 1",
+      "reason": "Winter study means; heterogeneous colonies and protocols, not universal bounds. Daily fractions are approximated as continuous hazards.",
+      "coverage": "round1"
+    },
+    {
+      "key": "period",
+      "symbol": "tau_P",
+      "status": "R",
+      "baseline": 5,
+      "low": 4,
+      "high": 11,
+      "scale": "linear",
+      "units": "days",
+      "basis": "literature-informed exploration",
+      "source": "Martin 1998 section 3.2",
+      "reason": "4-11 is retained from the previous scenario design; reported observed periods are about 4.5-11, while model predictions include 4. The lower endpoint is therefore model-informed.",
+      "coverage": "round1"
+    },
+    {
+      "key": "growth_rate",
+      "symbol": "r",
+      "status": "R",
+      "baseline": 0.021,
+      "low": 0.021,
+      "high": 0.025,
+      "scale": "linear",
+      "units": "1/day",
+      "basis": "literature comparison envelope",
+      "source": "Martin 1998 section 3.1",
+      "reason": "0.021 is Martin's model rate; cited field comparisons include 0.021 and 0.022-0.025. Fixed-colony net growth, not an annual seasonal multiplier.",
+      "coverage": "round1"
+    },
+    {
+      "key": "brood_days",
+      "symbol": "B",
+      "status": "D",
+      "baseline": 183,
+      "low": 128,
+      "high": 183,
+      "scale": "linear",
+      "units": "days",
+      "basis": "model comparison and design",
+      "source": "Martin 1998 128-day comparison; existing 183-day scenario",
+      "reason": "Season lengths are scenario choices centred on day 196.5; neither endpoint is a population confidence bound. This effective mite-breeding window is independent of eclosion forcing.",
+      "coverage": "round1"
+    },
+    {
+      "key": "harm_position",
+      "symbol": "c (per coupling)",
+      "status": "U",
+      "baseline": null,
+      "low": 0,
+      "high": 1,
+      "scale": "linear",
+      "units": "position within a coupling-specific interval",
+      "basis": "exploratory",
+      "source": "Notebook section 6; Genersch 2010; 10.1051/apido/2010014",
+      "reason": "Maps to the explicit coupling intervals below; null selects the original reference coefficient. Broadened intervals include conflicting historical October/total-mite targets, not a successful calibration. Field losses are probabilistic, not certain collapse above 20/100.",
+      "coverage": "round1"
+    },
+    {
+      "key": "efficacy",
+      "symbol": "p_P",
+      "status": "R",
+      "baseline": 0.95,
+      "low": 0.9,
+      "high": 0.99,
+      "scale": "linear",
+      "units": "fraction per pulse",
+      "basis": "exploratory around condition-specific trials",
+      "source": "Al Toufailia et al. 2015; 10.1080/00218839.2015.1106777",
+      "reason": "Broodless trials reported about 0.93-0.95 and 0.976 under specified methods; our 0.90-0.99 interval is a stress envelope, not their confidence interval or evidence for all seasons.",
+      "coverage": "round1"
+    },
+    {
+      "key": "loss",
+      "symbol": "ell",
+      "status": "U",
+      "baseline": 0.02,
+      "low": 0,
+      "high": 0.05,
+      "scale": "linear",
+      "units": "fraction per pulse",
+      "basis": "exploratory",
+      "source": "Existing treatment-cost scenario",
+      "reason": "Our 0-5 percent direct adult-loss envelope; no drug-specific loss estimate imported.",
+      "coverage": "round1"
+    },
+    {
+      "key": "load",
+      "symbol": "I_0",
+      "status": "D",
+      "baseline": 5,
+      "low": 0.5,
+      "high": 40,
+      "scale": "log",
+      "units": "phoretic mites/100 adults",
+      "basis": "exploratory",
+      "source": "Existing finite-load experiment",
+      "reason": "Log-spaced starting burdens test broad scales, not a distribution of observed apiaries. V_R is initialized on the growing mode if brood is active.",
+      "coverage": "round1"
+    },
+    {
+      "key": "phase",
+      "symbol": "t_intro",
+      "status": "D",
+      "baseline": 125,
+      "values": [
+        35,
+        125,
+        200,
+        280
+      ],
+      "units": "day of year",
+      "basis": "design",
+      "source": "Existing introduction-day experiment",
+      "reason": "Four phases, not four independent biological measurements.",
+      "coverage": "round1"
+    },
+    {
+      "key": "trigger",
+      "symbol": "I_trigger",
+      "status": "D",
+      "baseline": 3,
+      "low": 1,
+      "high": 4,
+      "scale": "linear",
+      "units": "phoretic mites/100 adults",
+      "basis": "design informed by guidance",
+      "source": "HBHC 2022; Currie and Gatien 2006 10.4039/n05-024",
+      "reason": "Our 1-4 trigger screen. Guidance and seasonal field thresholds do not uniquely specify a universal trigger of 3.",
+      "coverage": "round1"
+    },
+    {
+      "key": "interval",
+      "symbol": "Delta t_sample",
+      "status": "D",
+      "baseline": 28,
+      "values": [
+        14,
+        28,
+        56
+      ],
+      "units": "days",
+      "basis": "design",
+      "source": "Existing sampling sweep",
+      "reason": "Calendar-based inspection intervals; observations remain exact and free.",
+      "coverage": "round1"
+    },
+    {
+      "key": "spacing",
+      "symbol": "Delta t_min",
+      "status": "D",
+      "baseline": 28,
+      "values": [
+        0,
+        28,
+        56
+      ],
+      "units": "days",
+      "basis": "design",
+      "source": "Existing adaptive policy design",
+      "reason": "Cross-year minimum treatment spacing; zero still permits treatment only on inspections.",
+      "coverage": "round1"
+    }
+  ],
+  "harm_intervals": {
+    "ratio": {
+      "baseline": 0.14678,
+      "low": 0.1,
+      "high": 0.4,
+      "reason": "Lower 0.1 from the historical October comparison, upper 0.4 from the model-based autumn-total lethality comparison (Martin 2001, 10.1046/j.1365-2664.2001.00662.x); union envelope is our design, not an empirical fit."
+    },
+    "mass_phoretic": {
+      "baseline": 0.14678,
+      "low": 0.1,
+      "high": 0.95,
+      "reason": "Lower 0.1 from the historical ratio-matching scenario, upper 0.95 from its own October comparison; combining them is our exploration envelope."
+    },
+    "mass_action": {
+      "baseline": 2.085,
+      "low": 1.48,
+      "high": 5.85,
+      "reason": "Lower 1.48 from the historical October comparison, upper 5.85 from the Martin-2001 model-based autumn-total comparison; union envelope is our design."
+    }
+  },
+  "derived": {
+    "gamma_m_and_nu": "For every draw: s_e=1/capped_days; a=1/period-delta; gamma_m=a/25000; nu=(growth_rate+a+delta)*(growth_rate+s_e)/(s_e*a). Nu includes the surviving mother. Exact round-1 anchor is period=5, r=0.021, gamma_m=7.76e-6, nu=1.42026675; original rounded BASE remains untouched.",
+    "L_peak_and_min": "L_peak=L*(1+eps); L_min=L*(1-eps). These are capacities; actual eclosion multiplies by N/(w+N).",
+    "brood_window": "[196.5-brood_days/2,196.5+brood_days/2)."
+  },
+  "fixed_or_separate": [
+    {
+      "symbol": "mu",
+      "status": "D",
+      "range": "0 in this mite screen; historical stress example 0-350 bees/day is separate",
+      "basis": "design",
+      "reason": "Mite harm replaces the external stress term; changing it would double-count stress.",
+      "coverage": "fixed"
+    },
+    {
+      "symbol": "phi",
+      "status": "I",
+      "range": "0.402 bees; proposed separate stress check 0.0402-4.02",
+      "basis": "exploratory",
+      "reason": "Inactive for mu=0; the proposed stress range is not run or empirically established.",
+      "coverage": "not run: inactive"
+    },
+    {
+      "symbol": "N_ref",
+      "status": "N",
+      "range": "25000 adults, fixed",
+      "basis": "normalisation",
+      "reason": "Changing normalisation without the corresponding coefficient conversion is not biological uncertainty.",
+      "coverage": "fixed"
+    },
+    {
+      "symbol": "f_ref",
+      "status": "N",
+      "range": "0.35, fixed",
+      "basis": "normalisation",
+      "reason": "Matching convention, not a measured universal phoretic fraction; confounded with c.",
+      "coverage": "fixed"
+    },
+    {
+      "symbol": "p_R",
+      "status": "D",
+      "range": "0 for round 1; p_R=p_P for the separate harsh structural scenario",
+      "basis": "design",
+      "reason": "All round-1 compared policies are phoretic-only; brood-killing mechanisms are not tested here.",
+      "coverage": "fixed; harsh alternative not run"
+    },
+    {
+      "symbol": "annual cap",
+      "status": "D",
+      "range": "2 or unlimited in round 1; 1 and 3 in existing sweeps",
+      "basis": "design",
+      "reason": "Compare a fixed two-pulse policy with adaptive cap=2 and uncapped; do not claim matched effort for uncapped.",
+      "coverage": "round1 policy contrast"
+    },
+    {
+      "symbol": "fixed treatment days",
+      "status": "D",
+      "range": "245 and 294, fixed",
+      "basis": "previous model optimisation",
+      "reason": "Retained protection-optimised policy; no re-optimisation on the new draws.",
+      "coverage": "fixed"
+    },
+    {
+      "symbol": "dip threshold and duration",
+      "status": "D",
+      "range": "500/1000/2000 adults; 0/14/30 continuous days",
+      "basis": "operational design",
+      "reason": "All nine definitions evaluated on the same trajectories; primary remains 1000/14.",
+      "coverage": "round1"
+    },
+    {
+      "symbol": "recovery duration",
+      "status": "D",
+      "range": "30 days fixed; proposed extension 14/30/60",
+      "basis": "operational design",
+      "reason": "Recovery-duration extension not run in this first screen.",
+      "coverage": "fixed; extension not run"
+    },
+    {
+      "symbol": "collapse floor",
+      "status": "D",
+      "range": "1 adult, fixed",
+      "basis": "numerical definition",
+      "reason": "Separate from a 1000-adult qualifying dip.",
+      "coverage": "fixed"
+    },
+    {
+      "symbol": "follow-up",
+      "status": "D",
+      "range": "10 years, fixed; proposed extension 5/10/20",
+      "basis": "design",
+      "reason": "Horizon extension is not run in this first screen.",
+      "coverage": "fixed; extension not run"
+    },
+    {
+      "symbol": "calendar period",
+      "status": "D",
+      "range": "365 days, fixed",
+      "basis": "calendar convention",
+      "reason": "Jan 1 is day zero; leap days omitted.",
+      "coverage": "fixed"
+    },
+    {
+      "symbol": "initial colony size multiplier",
+      "status": "D",
+      "range": "1.0 of the parameter-specific mite-free cycle; proposed extension 0.25-1.5",
+      "basis": "design",
+      "reason": "The first screen varies the resulting bee counts through demographic parameters; an extra independent size multiplier is not scanned.",
+      "coverage": "fixed; extension not run"
+    },
+    {
+      "symbol": "external-exposure onset, duration and integrated hazard",
+      "status": "D",
+      "range": "Earlier experiment: onset 0-360 by 15 days, duration 14/90/365 days, integrated hazard 0/96",
+      "basis": "historical design",
+      "reason": "Separate section-5 exposure experiment, not added on top of mite harm in round 1.",
+      "coverage": "historical experiment; not rerun here"
+    },
+    {
+      "symbol": "external-exposure density scale and recruitment factor",
+      "status": "D",
+      "range": "Default 0 (density modifier off; no recruitment matching)",
+      "basis": "design / derived mechanism matching",
+      "reason": "Optional Exposure helper inputs are inactive in round 1; no empirical scan interval established.",
+      "coverage": "inactive; not run"
+    },
+    {
+      "symbol": "solver controls",
+      "status": "D",
+      "range": "LSODA rtol 1e-7, max step 14 days, output sample 2 days; verification rtol 1e-9/sample 1 day",
+      "basis": "numerical verification",
+      "reason": "Accuracy controls are separate from biological uncertainty; threshold roots use dense output.",
+      "coverage": "round1 verification"
+    }
+  ]
+}

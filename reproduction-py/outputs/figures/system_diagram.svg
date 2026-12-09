@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164mm" height="85.28mm" viewBox="0 0 1000 520" role="img" aria-labelledby="title desc">
+  <title id="title">Four-state seasonal bee and Varroa model with treatment pulses</title>
+  <desc id="desc">Solid arrows are population flows. Dashed connectors show colony size controlling brood invasion and mite harm increasing forager mortality. Treatment instantaneously reduces mite and adult bee populations.</desc>
+  <defs>
+    <style>
+      text { font-family:'Arial',sans-serif; fill:#233747; }
+      .label { font-size:21px; font-weight:600; }
+      .note { font-size:19px; }
+      .small { font-size:18px; fill:#52626e; }
+      .flow { fill:none; stroke:#344f63; stroke-width:2.5; marker-end:url(#arrow); }
+      .miteflow { fill:none; stroke:#97553d; stroke-width:2.5; marker-end:url(#mitearrow); }
+      .influence { fill:none; stroke:#6c7882; stroke-width:2; stroke-dasharray:5 5; marker-end:url(#influencearrow); }
+      .harm { fill:none; stroke:#97553d; stroke-width:2; stroke-dasharray:5 5; marker-end:url(#mitearrow); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#344f63"/></marker>
+    <marker id="mitearrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#97553d"/></marker>
+    <marker id="influencearrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="#6c7882" stroke-width="1.6"/></marker>
+  </defs>
+  <rect width="1000" height="520" fill="white"/>
+  <text x="25" y="25" class="small" font-weight="600">CONTINUOUS DYNAMICS</text>
+  <path d="M620 19H662" class="flow"/><text x="674" y="25" class="small">Flow</text>
+  <path d="M774 19H816" class="influence"/><text x="830" y="25" class="small">Effect on a rate</text>
+  <rect x="25" y="48" width="950" height="137" rx="6" fill="#f0f5f8"/>
+  <rect x="25" y="302" width="950" height="130" rx="6" fill="#fbf3ed"/>
+  <g text-anchor="middle">
+    <rect x="176" y="88" width="190" height="67" rx="5" fill="white" stroke="#7194ac" stroke-width="1.8"/>
+    <text x="271" y="116" class="label">Hive workers</text><text x="271" y="143" class="note" font-style="italic">H</text>
+    <rect x="620" y="88" width="190" height="67" rx="5" fill="white" stroke="#7194ac" stroke-width="1.8"/>
+    <text x="715" y="116" class="label">Foragers</text><text x="715" y="143" class="note" font-style="italic">F</text>
+    <rect x="176" y="337" width="190" height="67" rx="5" fill="white" stroke="#bd9179" stroke-width="1.8"/>
+    <text x="271" y="365" class="label">Phoretic mites</text><text x="271" y="392" class="note" font-style="italic">V<tspan baseline-shift="sub" font-size="13">P</tspan></text>
+    <rect x="620" y="337" width="190" height="67" rx="5" fill="white" stroke="#bd9179" stroke-width="1.8"/>
+    <text x="715" y="365" class="label">Brood mites</text><text x="715" y="392" class="note" font-style="italic">V<tspan baseline-shift="sub" font-size="13">R</tspan></text>
+  </g>
+  <path d="M48 121H172" class="flow"/>
+  <text x="46" y="81" class="note">Emergence</text><text x="46" y="104" class="small">L(t)N/(w + N)</text>
+  <path d="M370 121H616" class="flow"/>
+  <text x="492" y="81" class="note" text-anchor="middle">Recruitment · HR</text>
+  <text x="492" y="150" class="small" text-anchor="middle">Slowed by forager share</text>
+  <path d="M814 121H952" class="flow"/>
+  <text x="882" y="81" class="note" text-anchor="middle">Death</text><text x="882" y="104" class="small" text-anchor="middle">(m + b)F</text>
+  <circle cx="881" cy="121" r="4" fill="#97553d"/>
+  <path d="M231 157V177H109" class="flow"/>
+  <text x="270" y="177" class="small">Crowding loss · γNH</text>
+  <path d="M370 355H616" class="miteflow"/>
+  <text x="492" y="329" class="note" text-anchor="middle">Brood invasion · a(t)V<tspan baseline-shift="sub" font-size="13">P</tspan></text>
+  <path d="M616 387H370" class="miteflow"/>
+  <text x="492" y="419" class="note" text-anchor="middle">Emergence · ν(t)s<tspan baseline-shift="sub" font-size="13">e</tspan>V<tspan baseline-shift="sub" font-size="13">R</tspan></text>
+  <path d="M172 371H48" class="miteflow"/>
+  <text x="107" y="329" class="note" text-anchor="middle">Death</text><text x="107" y="352" class="small" text-anchor="middle">δ(t)V<tspan baseline-shift="sub" font-size="13">P</tspan></text>
+  <path d="M271 187V235H493V300" class="influence"/>
+  <text x="290" y="212" class="note">Colony size N = H + F</text>
+  <text x="290" y="259" class="small">a(t) = γ<tspan baseline-shift="sub" font-size="13">m</tspan>Nχ(t)</text>
+  <text x="290" y="283" class="small">χ(t): brood season on / off</text>
+  <path d="M320 406V439H942V194H881V127" class="harm"/>
+  <path d="M755 406V439" fill="none" stroke="#97553d" stroke-width="2" stroke-dasharray="5 5"/>
+  <circle cx="755" cy="439" r="3" fill="#97553d"/>
+  <rect x="662" y="202" width="274" height="78" rx="4" fill="white"/>
+  <text x="681" y="225" class="note" style="fill:#875039">Mite harm raises b</text>
+  <text x="681" y="250" class="small">V<tspan baseline-shift="sub" font-size="13">P</tspan> in two harm laws;</text>
+  <text x="681" y="274" class="small">V<tspan baseline-shift="sub" font-size="13">P</tspan> + V<tspan baseline-shift="sub" font-size="13">R</tspan> in mass action</text>
+  <rect x="25" y="448" width="950" height="68" rx="5" fill="#f4eff8"/>
+  <text x="43" y="476" class="label" style="fill:#694d80">Treatment</text>
+  <text x="43" y="500" class="small">Instantaneous reductions</text>
+  <path d="M294 462V503M643 462V503" stroke="#d3c5df"/>
+  <text x="313" y="476" class="note">V<tspan baseline-shift="sub" font-size="13">P</tspan>⁺ = (1 − p)V<tspan baseline-shift="sub" font-size="13">P</tspan>⁻</text>
+  <text x="313" y="501" class="note">V<tspan baseline-shift="sub" font-size="13">R</tspan>⁺ = (1 − r)V<tspan baseline-shift="sub" font-size="13">R</tspan>⁻</text>
+  <text x="663" y="476" class="note">(H⁺, F⁺) = (1 − ℓ)(H⁻, F⁻)</text>
+  <text x="663" y="501" class="small">r = 0, or r = p if cap-penetrating</text>
+</svg>

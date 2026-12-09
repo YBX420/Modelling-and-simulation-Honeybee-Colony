@@ -1,0 +1,2393 @@
+{
+  "checks": {
+    "Khoury critical m": {
+      "actual": 0.35519668861816356,
+      "expected": 0.355,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    "Khoury adults at m=0.24": {
+      "actual": 8457.805154889196,
+      "expected": 8458.0,
+      "tolerance": 1.0,
+      "passed": true
+    },
+    "Khoury scaled trajectory": {
+      "actual": 2.004253474297002e-08,
+      "expected": 0.0,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    "Booton fold": {
+      "actual": 287.7221448802997,
+      "expected": 287.72,
+      "tolerance": 0.01,
+      "passed": true
+    },
+    "Booton stable point at 150": {
+      "actual": [
+        21643.39458549488,
+        8380.48435073235
+      ],
+      "expected": [
+        21643.0,
+        8380.0
+      ],
+      "tolerance": 2.0,
+      "passed": true
+    },
+    "Booton saddle at 150": {
+      "actual": [
+        2927.1256507181633,
+        1064.2850928614625
+      ],
+      "expected": [
+        2927.0,
+        1064.0
+      ],
+      "tolerance": 2.0,
+      "passed": true
+    },
+    "Seasonal Booton fold": {
+      "actual": 131.72293253645682,
+      "expected": 131.72,
+      "tolerance": 0.05,
+      "passed": true
+    },
+    "Constant-colony mite threshold": {
+      "actual": 1785.7142857142862,
+      "expected": 1786.0,
+      "tolerance": 1.0,
+      "passed": true
+    },
+    "RK4 order on last halving": {
+      "actual": 4.1505257242522084,
+      "expected": 4.05,
+      "tolerance": 0.25,
+      "passed": true
+    },
+    "RK4 divergence at four-day step": {
+      "actual": true,
+      "expected": true,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    "Float32 round-off floor at least 1e3 above float64": {
+      "actual": true,
+      "expected": true,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    "Adiabatic multiplier error, untreated and day-20 kill scan": {
+      "actual": 0.07230979942983007,
+      "expected": 0.0,
+      "tolerance": 0.1,
+      "passed": true
+    },
+    "Scaled seasonal endpoint": {
+      "actual": 6.873051461298019e-09,
+      "expected": 0.0,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    "Winter critical kill percentages": {
+      "actual": [
+        95.0025073833363,
+        97.65268821743088,
+        98.87653581001233
+      ],
+      "expected": [
+        95.0,
+        97.65,
+        98.88
+      ],
+      "tolerance": 0.02,
+      "passed": true
+    },
+    "Winter phoretic-only multiplier at 99% kill and 183 days": {
+      "actual": 0.8924089325120412,
+      "expected": 0.892409,
+      "tolerance": 0.002,
+      "passed": true
+    },
+    "Diagnostic multiplier with 99% kill in both mite compartments": {
+      "actual": 0.8716451489897644,
+      "expected": 0.872,
+      "tolerance": 0.002,
+      "passed": true
+    },
+    "Harsh mite-free orbit closes": {
+      "actual": [
+        11753.944500948553,
+        4706.165729419341,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        11753.944501013872,
+        4706.165729370705,
+        0.0,
+        0.0
+      ],
+      "tolerance": 0.001,
+      "passed": true
+    },
+    "Annual linear map matches exponential products": {
+      "actual": 2.8563817977556027e-11,
+      "expected": 0.0,
+      "tolerance": 1e-08,
+      "passed": true
+    },
+    "Radau agrees with BDF": {
+      "actual": 4.233287836541422e-05,
+      "expected": 0.0,
+      "tolerance": 0.1,
+      "passed": true
+    },
+    "All four classes represented": {
+      "actual": true,
+      "expected": true,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    "Collapse preserves earlier recovery": {
+      "actual": 60.0,
+      "expected": 60.0,
+      "tolerance": 1e-06,
+      "passed": true
+    },
+    "Adaptive strict trigger, calendar cap, cross-year spacing": {
+      "actual": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "tolerance": 0.0,
+      "passed": true
+    },
+    "Recomputed matched draws reproduce cached outcome classes": {
+      "actual": true,
+      "expected": true,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    "Recomputed matched draws: largest collapse-day difference": {
+      "actual": 5.166348785223818e-06,
+      "expected": 0.0,
+      "tolerance": 0.5,
+      "passed": true
+    },
+    "Tighter LSODA settings keep every outcome class": {
+      "actual": true,
+      "expected": true,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    "Tighter LSODA settings: largest collapse-day difference": {
+      "actual": 3.519254755701695e-05,
+      "expected": 0.0,
+      "tolerance": 1.0,
+      "passed": true
+    },
+    "Near-boundary harsh load keeps its minimum adults": {
+      "actual": [
+        980.9118588416349,
+        980.9715389203665
+      ],
+      "expected": [
+        980.9,
+        980.9
+      ],
+      "tolerance": 1.0,
+      "passed": true
+    },
+    "October-only ratio harm interval": {
+      "actual": [
+        0.10018759439246286,
+        0.1821592612132725
+      ],
+      "expected": [
+        0.1002,
+        0.1822
+      ],
+      "tolerance": 0.002,
+      "passed": true
+    },
+    "October-only mass-action harm interval": {
+      "actual": [
+        1.4779030319607154,
+        2.687096402297412
+      ],
+      "expected": [
+        1.478,
+        2.687
+      ],
+      "tolerance": 0.01,
+      "passed": true
+    }
+  },
+  "methods": {
+    "rk4": [
+      [
+        2.0,
+        38.2566243291476,
+        80
+      ],
+      [
+        1.0,
+        0.9518926007804112,
+        160
+      ],
+      [
+        0.5,
+        0.0394741899381188,
+        320
+      ],
+      [
+        0.25,
+        0.002015862943153479,
+        640
+      ],
+      [
+        0.125,
+        0.00011350846762070432,
+        1280
+      ]
+    ],
+    "rkf45": [
+      [
+        0.001,
+        0.4696292317348707,
+        114,
+        2
+      ],
+      [
+        1e-05,
+        0.0003843183494609548,
+        168,
+        2
+      ],
+      [
+        1e-07,
+        2.141851382475579e-05,
+        318,
+        3
+      ],
+      [
+        1e-09,
+        1.1739998626580928e-06,
+        708,
+        2
+      ]
+    ],
+    "rk4_orders": [
+      5.3287669614853685,
+      4.591817242194325,
+      4.291440200757028,
+      4.1505257242522084
+    ],
+    "rk4_stability_day": 2.6621585058980366,
+    "rk4_four_day_diverges": true,
+    "stiffness": {
+      "healthy": [
+        1.5,
+        2.55
+      ],
+      "near extinction": [
+        780.0,
+        13.0
+      ]
+    },
+    "stiffness_ratio": {
+      "healthy": {
+        "eigenvalues": [
+          [
+            -0.016503886320515415,
+            0.0
+          ],
+          [
+            -0.658360224741962,
+            0.0
+          ]
+        ],
+        "ratio": 39.891223918791596,
+        "fastest_rate": 0.658360224741962,
+        "rk4_step_limit": 4.2302069525715265,
+        "fastest_rate_times_window": 13.16720449483924
+      },
+      "near extinction": {
+        "eigenvalues": [
+          [
+            -49.60847224483715,
+            0.0
+          ],
+          [
+            -136.7188467317719,
+            0.0
+          ]
+        ],
+        "ratio": 2.7559576125830096,
+        "fastest_rate": 136.7188467317719,
+        "rk4_step_limit": 0.020370271301833606,
+        "fastest_rate_times_window": 2734.376934635438
+      }
+    },
+    "roundoff": {
+      "steps": [
+        2.0,
+        1.0,
+        0.5,
+        0.25,
+        0.125,
+        0.0625,
+        0.03125,
+        0.015625,
+        0.0078125,
+        0.00390625,
+        0.001953125,
+        0.0009765625
+      ],
+      "reference": "DOP853 rtol=1e-13 atol=1e-10",
+      "reference_spread": 3.9108272176235914e-11,
+      "float64": [
+        38.25662432912486,
+        0.9518926007576738,
+        0.03947418991538143,
+        0.0020158629204161116,
+        0.00011350844488333678,
+        6.72480837238254e-06,
+        4.0904615161707625e-07,
+        2.518936526030302e-08,
+        1.5697878552600741e-09,
+        8.549250196665525e-11,
+        3.5925040720030665e-11,
+        1.9099388737231493e-11
+      ],
+      "float64_floor": 1.9099388737231493e-11,
+      "float64_best_step": 0.0009765625,
+      "float32": [
+        38.25613189548585,
+        0.9509561142358507,
+        0.03982330173585069,
+        0.00021576076414930867,
+        0.0011923232641493087,
+        0.004667051735850691,
+        0.0016806045141493087,
+        0.007539979514149309,
+        0.02316497951414931,
+        0.10128997951414931,
+        0.2892782607641493,
+        1.0368368545141493
+      ],
+      "float32_floor": 0.00021576076414930867,
+      "float32_best_step": 0.25
+    }
+  },
+  "animation": {
+    "untreated": {
+      "threshold": 1000.0,
+      "persistence_days": 14.0,
+      "followup_end": 355.88157043099744,
+      "minimum_population": 0.9999999999999996,
+      "first_crossing": 323.88117645086635,
+      "operational_failure": 337.88117645086635,
+      "dip_classification": "collapsed",
+      "recovery_start": null,
+      "recovery_confirmed": null,
+      "collapse_day": 355.88157043099744,
+      "below_100_day": 334.8735986244265,
+      "time_to_collapse": 230.88157043099744,
+      "primary_dip": true,
+      "final_adults": 0.9999999999999996,
+      "final_mites": 50195.20546274928,
+      "below_one_and_declining": false,
+      "actions": 0,
+      "adult_loss": 0,
+      "followup_years": 0.6325522477561574,
+      "pulses_per_year": 0.0,
+      "loss_per_year": 0.0,
+      "first_pulse": null
+    },
+    "winter": {
+      "threshold": 1000.0,
+      "persistence_days": 14.0,
+      "followup_end": 355.8815691396938,
+      "minimum_population": 0.9999999999999983,
+      "first_crossing": 323.8811764508672,
+      "operational_failure": 337.8811764508672,
+      "dip_classification": "collapsed",
+      "recovery_start": null,
+      "recovery_confirmed": null,
+      "collapse_day": 355.8815691396938,
+      "below_100_day": 334.8735986244256,
+      "time_to_collapse": 230.8815691396938,
+      "primary_dip": true,
+      "final_adults": 0.9999999999999983,
+      "final_mites": 50195.20559208097,
+      "below_one_and_declining": false,
+      "actions": 0,
+      "adult_loss": 0,
+      "followup_years": 0.6325522442183391,
+      "pulses_per_year": 0.0,
+      "loss_per_year": 0.0,
+      "first_pulse": null
+    },
+    "harsh": {
+      "threshold": 1000.0,
+      "persistence_days": 14.0,
+      "followup_end": 3775.0,
+      "minimum_population": 12265.05486769423,
+      "first_crossing": null,
+      "operational_failure": null,
+      "dip_classification": "no_dip",
+      "recovery_start": null,
+      "recovery_confirmed": null,
+      "collapse_day": null,
+      "below_100_day": null,
+      "time_to_collapse": null,
+      "primary_dip": false,
+      "final_adults": 37120.033277318376,
+      "final_mites": 143.09484813592155,
+      "below_one_and_declining": false,
+      "actions": 10,
+      "adult_loss": 30134.226145779314,
+      "followup_years": 10.0,
+      "pulses_per_year": 1.0,
+      "loss_per_year": 3013.422614577931,
+      "first_pulse": 180
+    },
+    "adaptive": {
+      "threshold": 1000.0,
+      "persistence_days": 14.0,
+      "followup_end": 3775.0,
+      "minimum_population": 9589.363953116646,
+      "first_crossing": null,
+      "operational_failure": null,
+      "dip_classification": "no_dip",
+      "recovery_start": null,
+      "recovery_confirmed": null,
+      "collapse_day": null,
+      "below_100_day": null,
+      "time_to_collapse": null,
+      "primary_dip": false,
+      "final_adults": 36250.623562265035,
+      "final_mites": 221.64368196040076,
+      "below_one_and_declining": false,
+      "actions": 30,
+      "adult_loss": 0.0,
+      "followup_years": 10.0,
+      "pulses_per_year": 3.0,
+      "loss_per_year": 0.0,
+      "first_pulse": 224
+    },
+    "adaptive K=2": {
+      "threshold": 1000.0,
+      "persistence_days": 14.0,
+      "followup_end": 364.8123142751329,
+      "minimum_population": 0.9999999999999978,
+      "first_crossing": 332.7879666511863,
+      "operational_failure": 346.7879666511863,
+      "dip_classification": "collapsed",
+      "recovery_start": null,
+      "recovery_confirmed": null,
+      "collapse_day": 364.8123142751329,
+      "below_100_day": 343.8375262948103,
+      "time_to_collapse": 239.8123142751329,
+      "primary_dip": true,
+      "final_adults": 0.9999999999999978,
+      "final_mites": 33286.80004122604,
+      "below_one_and_declining": false,
+      "actions": 2,
+      "adult_loss": 0.0,
+      "followup_years": 0.6570200391099532,
+      "pulses_per_year": 3.0440471841762156,
+      "loss_per_year": 0.0,
+      "first_pulse": 224
+    },
+    "winter_multiplier": 0.8924089325120412,
+    "winter_first_scheduled_pulse": 385
+  },
+  "mite_scales": {
+    "capped_days": 11.75,
+    "phoretic_days": 4.8543689320388355,
+    "doubling_days": 32.615356549834736,
+    "emergence_times_183": 15.574468085106382
+  },
+  "khoury_scales": {
+    "lam": 0.2962962962962963,
+    "s": 3.0,
+    "mu": 0.96,
+    "T_recruit": 4.0,
+    "T_fill": 13.5
+  },
+  "khoury_eigenvalues": [
+    -0.01438363417182631,
+    -0.8301339934426246
+  ],
+  "seasonal_fold": {
+    "kind": "verified",
+    "eps": 0.6,
+    "mu": 131.72293253645682,
+    "state": [
+      18452.586765541186,
+      6755.134101413836
+    ],
+    "multipliers": [
+      0.9999999996754385,
+      1.1102230246251565e-16
+    ],
+    "residual": 3.245615677283913e-10
+  },
+  "critical_slowing_exponent": 0.4716405284848039,
+  "multiscale": {
+    "rows": [
+      {
+        "process": "Fast adult-bee mode (Booton, \u03bc=150, healthy)",
+        "days": 1.5189252971531513
+      },
+      {
+        "process": "Phoretic residence 1/(a+\u03b4) at 25,000 adults",
+        "days": 4.8543689320388355
+      },
+      {
+        "process": "Mite relaxation onto growing mode 1/(\u03bb\u2081\u2212\u03bb\u2082)",
+        "days": 2.997505525699578
+      },
+      {
+        "process": "Emergence from capped brood 1/s_e",
+        "days": 11.75
+      },
+      {
+        "process": "Mite doubling ln 2/\u03bb\u2081 at 25,000 adults",
+        "days": 32.615356549834736
+      },
+      {
+        "process": "Slow adult-bee mode (Booton, \u03bc=150, healthy)",
+        "days": 60.59178914465342
+      },
+      {
+        "process": "Brood season, shortest",
+        "days": 128.0
+      },
+      {
+        "process": "Brood season, longest",
+        "days": 183.0
+      },
+      {
+        "process": "Forcing period T",
+        "days": 365.0
+      }
+    ],
+    "ratios": {
+      "emergence_over_period": 0.03219178082191781,
+      "relaxation_over_shortest_brood": 0.023418011919527953,
+      "doubling_over_period": 0.08935714123242393,
+      "bee_stiffness_ratio": 39.891223918791596
+    }
+  },
+  "adiabatic": {
+    "efficacy": 0.95,
+    "rows": [
+      {
+        "brood_days": 128,
+        "brood_start": 132.5,
+        "brood_end": 260.5,
+        "untreated_adiabatic": 21.066892308629374,
+        "untreated_exact": 20.000295378332964,
+        "day_scan": [
+          {
+            "day": 0,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0025799275025506,
+            "relative_error": 0.05063405573596014
+          },
+          {
+            "day": 5,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.001707746666651,
+            "relative_error": 0.05154883641126751
+          },
+          {
+            "day": 10,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0011321167961633,
+            "relative_error": 0.052153454833111734
+          },
+          {
+            "day": 15,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0007522073394644,
+            "relative_error": 0.052552877431891076
+          },
+          {
+            "day": 20,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0005014712277442,
+            "relative_error": 0.05281665816930792
+          },
+          {
+            "day": 25,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.000335988119684,
+            "relative_error": 0.05299082302479685
+          },
+          {
+            "day": 30,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0002267710673742,
+            "relative_error": 0.053105801504804484
+          },
+          {
+            "day": 35,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0001546890000634,
+            "relative_error": 0.05318169980744125
+          },
+          {
+            "day": 40,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0001071156192207,
+            "relative_error": 0.053231797855259444
+          },
+          {
+            "day": 45,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000757177050463,
+            "relative_error": 0.05326486463311375
+          },
+          {
+            "day": 50,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000549954229943,
+            "relative_error": 0.05328668948444726
+          },
+          {
+            "day": 55,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000413189421051,
+            "relative_error": 0.05330109414454132
+          },
+          {
+            "day": 60,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000322926133989,
+            "relative_error": 0.053310601279433545
+          },
+          {
+            "day": 65,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000263353345713,
+            "relative_error": 0.05331687597913115
+          },
+          {
+            "day": 70,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000224035953047,
+            "relative_error": 0.05332101725367311
+          },
+          {
+            "day": 75,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000198086901315,
+            "relative_error": 0.05332375046768845
+          },
+          {
+            "day": 80,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.000018096080924,
+            "relative_error": 0.053325554366998595
+          },
+          {
+            "day": 85,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000169657774653,
+            "relative_error": 0.05332674492431688
+          },
+          {
+            "day": 90,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.00001621978947,
+            "relative_error": 0.05332753068067908
+          },
+          {
+            "day": 95,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000157274455022,
+            "relative_error": 0.05332804927197876
+          },
+          {
+            "day": 100,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000154025038355,
+            "relative_error": 0.05332839153687896
+          },
+          {
+            "day": 105,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.000015188045868,
+            "relative_error": 0.05332861742811401
+          },
+          {
+            "day": 110,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000150465059408,
+            "relative_error": 0.053328766513926595
+          },
+          {
+            "day": 115,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000149530911264,
+            "relative_error": 0.05332886490896649
+          },
+          {
+            "day": 120,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000148914383657,
+            "relative_error": 0.05332892984863191
+          },
+          {
+            "day": 125,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000148507482132,
+            "relative_error": 0.05332897270811032
+          },
+          {
+            "day": 130,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0000148238931548,
+            "relative_error": 0.05332900099490212
+          },
+          {
+            "day": 135,
+            "phoretic_share": 0.2453321464503375,
+            "adiabatic": 16.156925694970933,
+            "exact": 11.163688533740622,
+            "relative_error": 0.4472748541970675
+          },
+          {
+            "day": 140,
+            "phoretic_share": 0.2355192399684904,
+            "adiabatic": 16.35331676685427,
+            "exact": 15.359098341004348,
+            "relative_error": 0.06473156195605867
+          },
+          {
+            "day": 145,
+            "phoretic_share": 0.22670965257096945,
+            "adiabatic": 16.529627864391948,
+            "exact": 15.864583112814062,
+            "relative_error": 0.0419200899795924
+          },
+          {
+            "day": 150,
+            "phoretic_share": 0.21885540991459568,
+            "adiabatic": 16.686819124389235,
+            "exact": 16.034132417303105,
+            "relative_error": 0.04070608188203484
+          },
+          {
+            "day": 155,
+            "phoretic_share": 0.21190272413475855,
+            "adiabatic": 16.825967032839824,
+            "exact": 16.162569932030273,
+            "relative_error": 0.04104527334448593
+          },
+          {
+            "day": 160,
+            "phoretic_share": 0.20579576723176088,
+            "adiabatic": 16.948188906078272,
+            "exact": 16.27404012126883,
+            "relative_error": 0.04142479555082246
+          },
+          {
+            "day": 165,
+            "phoretic_share": 0.20047941490665613,
+            "adiabatic": 17.054587976890602,
+            "exact": 16.3711916764781,
+            "relative_error": 0.041743833553326226
+          },
+          {
+            "day": 170,
+            "phoretic_share": 0.19590114306998918,
+            "adiabatic": 17.14621543864616,
+            "exact": 16.455095048993638,
+            "relative_error": 0.04200038879111734
+          },
+          {
+            "day": 175,
+            "phoretic_share": 0.19201226148071623,
+            "adiabatic": 17.224045755806273,
+            "exact": 16.526655330361724,
+            "relative_error": 0.042197916729306284
+          },
+          {
+            "day": 180,
+            "phoretic_share": 0.18876865064903106,
+            "adiabatic": 17.28896191588438,
+            "exact": 16.586691350397086,
+            "relative_error": 0.04233940034523398
+          },
+          {
+            "day": 185,
+            "phoretic_share": 0.1861311410687393,
+            "adiabatic": 17.341747839660812,
+            "exact": 16.635933886212978,
+            "relative_error": 0.04242707131895829
+          },
+          {
+            "day": 190,
+            "phoretic_share": 0.1840656452869477,
+            "adiabatic": 17.3830857379998,
+            "exact": 16.67502355871041,
+            "relative_error": 0.04246243951598627
+          },
+          {
+            "day": 195,
+            "phoretic_share": 0.18254312712859858,
+            "adiabatic": 17.413556727775678,
+            "exact": 16.704511674684735,
+            "relative_error": 0.04244632030551854
+          },
+          {
+            "day": 200,
+            "phoretic_share": 0.18153947019610334,
+            "adiabatic": 17.43364346366178,
+            "exact": 16.72486304293823,
+            "relative_error": 0.04237884752203214
+          },
+          {
+            "day": 205,
+            "phoretic_share": 0.1810352898740243,
+            "adiabatic": 17.44373390058368,
+            "exact": 16.736459915414205,
+            "relative_error": 0.04225947355319026
+          },
+          {
+            "day": 210,
+            "phoretic_share": 0.18101571912209236,
+            "adiabatic": 17.44412558076086,
+            "exact": 16.73960646807592,
+            "relative_error": 0.04208695790002759
+          },
+          {
+            "day": 215,
+            "phoretic_share": 0.18147018768906917,
+            "adiabatic": 17.435030052420615,
+            "exact": 16.734533449933274,
+            "relative_error": 0.0418593446051605
+          },
+          {
+            "day": 220,
+            "phoretic_share": 0.1823922063162224,
+            "adiabatic": 17.416577188652063,
+            "exact": 16.72140278190325,
+            "relative_error": 0.041573928683852124
+          },
+          {
+            "day": 225,
+            "phoretic_share": 0.1837791613536921,
+            "adiabatic": 17.388819297861343,
+            "exact": 16.700312001739736,
+            "relative_error": 0.04122721156645959
+          },
+          {
+            "day": 230,
+            "phoretic_share": 0.18563212040142746,
+            "adiabatic": 17.351735013585948,
+            "exact": 16.671298533719817,
+            "relative_error": 0.04081484585557993
+          },
+          {
+            "day": 235,
+            "phoretic_share": 0.18795564568185855,
+            "adiabatic": 17.305233029569692,
+            "exact": 16.63434381237972,
+            "relative_error": 0.04033157092080053
+          },
+          {
+            "day": 240,
+            "phoretic_share": 0.1907576083601929,
+            "adiabatic": 17.249155815872285,
+            "exact": 16.589376880053916,
+            "relative_error": 0.03977117046582079
+          },
+          {
+            "day": 245,
+            "phoretic_share": 0.19404899377528245,
+            "adiabatic": 17.183283516890697,
+            "exact": 16.536267059444324,
+            "relative_error": 0.03912711708878969
+          },
+          {
+            "day": 250,
+            "phoretic_share": 0.19784368419368673,
+            "adiabatic": 17.10733829922104,
+            "exact": 16.474585613362862,
+            "relative_error": 0.03840780585976877
+          },
+          {
+            "day": 255,
+            "phoretic_share": 0.20215820215200117,
+            "adiabatic": 17.020989488289153,
+            "exact": 16.398827115839357,
+            "relative_error": 0.037939443354998215
+          },
+          {
+            "day": 260,
+            "phoretic_share": 0.20701139355943957,
+            "adiabatic": 16.92385991059217,
+            "exact": 16.210545271295032,
+            "relative_error": 0.04400312434648623
+          },
+          {
+            "day": 265,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 11.43226730102857,
+            "relative_error": -0.907862142504602
+          },
+          {
+            "day": 270,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 7.885188034136587,
+            "relative_error": -0.8664147752886392
+          },
+          {
+            "day": 275,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 5.544154277774873,
+            "relative_error": -0.8100080620674528
+          },
+          {
+            "day": 280,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 3.999097447226052,
+            "relative_error": -0.7366044140379437
+          },
+          {
+            "day": 285,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 2.9793767357801815,
+            "relative_error": -0.6464547088719748
+          },
+          {
+            "day": 290,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 2.3063721508205552,
+            "relative_error": -0.5432893971353612
+          },
+          {
+            "day": 295,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.8621964407707425,
+            "relative_error": -0.43435365229486644
+          },
+          {
+            "day": 300,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.5690453008880225,
+            "relative_error": -0.32867163565302104
+          },
+          {
+            "day": 305,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.3755687351845869,
+            "relative_error": -0.23424792343065148
+          },
+          {
+            "day": 310,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.247876305043894,
+            "relative_error": -0.15589020227896844
+          },
+          {
+            "day": 315,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.1636006893287965,
+            "relative_error": -0.09475421844320686
+          },
+          {
+            "day": 320,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.107979699051826,
+            "relative_error": -0.04931054573212068
+          },
+          {
+            "day": 325,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0712704501075128,
+            "relative_error": -0.016733248522111444
+          },
+          {
+            "day": 330,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0470427448800994,
+            "relative_error": 0.006018732837971941
+          },
+          {
+            "day": 335,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.031052722790639,
+            "relative_error": 0.02162051672827703
+          },
+          {
+            "day": 340,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0204994820341526,
+            "relative_error": 0.03218535038532999
+          },
+          {
+            "day": 345,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0135344578619083,
+            "relative_error": 0.03927854377397533
+          },
+          {
+            "day": 350,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.008937617619614,
+            "relative_error": 0.0440136208982127
+          },
+          {
+            "day": 355,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.0059037530305206,
+            "relative_error": 0.047162427079153746
+          },
+          {
+            "day": 360,
+            "phoretic_share": 1.0,
+            "adiabatic": 1.0533446154314696,
+            "exact": 1.003901435383653,
+            "relative_error": 0.049251030335384804
+          }
+        ],
+        "kill_scan": [
+          {
+            "efficacy": 0.0,
+            "adiabatic": 21.066892308629374,
+            "exact": 20.000295378305285,
+            "relative_error": 0.05332905890385242
+          },
+          {
+            "efficacy": 0.09,
+            "adiabatic": 19.170872000852732,
+            "exact": 18.200314902897937,
+            "relative_error": 0.053326390402193447
+          },
+          {
+            "efficacy": 0.18,
+            "adiabatic": 17.274851693076087,
+            "exact": 16.400334427490595,
+            "relative_error": 0.05332313615017559
+          },
+          {
+            "efficacy": 0.27,
+            "adiabatic": 15.378831385299442,
+            "exact": 14.600353952083246,
+            "relative_error": 0.05331907950800874
+          },
+          {
+            "efficacy": 0.36,
+            "adiabatic": 13.482811077522799,
+            "exact": 12.8003734766759,
+            "relative_error": 0.053313881980896705
+          },
+          {
+            "efficacy": 0.44999999999999996,
+            "adiabatic": 11.586790769746157,
+            "exact": 11.000393001268556,
+            "relative_error": 0.05330698352413221
+          },
+          {
+            "efficacy": 0.54,
+            "adiabatic": 9.69077046196951,
+            "exact": 9.200412525861209,
+            "relative_error": 0.053297385821555965
+          },
+          {
+            "efficacy": 0.63,
+            "adiabatic": 7.794750154192868,
+            "exact": 7.400432050453862,
+            "relative_error": 0.0532831192896126
+          },
+          {
+            "efficacy": 0.72,
+            "adiabatic": 5.898729846416225,
+            "exact": 5.600451575046517,
+            "relative_error": 0.053259682254681584
+          },
+          {
+            "efficacy": 0.8099999999999999,
+            "adiabatic": 4.002709538639582,
+            "exact": 3.8004710996391715,
+            "relative_error": 0.053214044706092256
+          },
+          {
+            "efficacy": 0.8999999999999999,
+            "adiabatic": 2.1066892308629392,
+            "exact": 2.000490624231826,
+            "relative_error": 0.05308628060773479
+          },
+          {
+            "efficacy": 0.99,
+            "adiabatic": 0.21066892308629392,
+            "exact": 0.20051014882447876,
+            "relative_error": 0.050664638779495785
+          }
+        ],
+        "untreated_relative_error": 0.0533290589023947,
+        "days_after_switch_off_until_within_10pct": 54.5
+      },
+      {
+        "brood_days": 155.5,
+        "brood_start": 118.75,
+        "brood_end": 274.25,
+        "untreated_adiabatic": 45.09911089762066,
+        "untreated_exact": 42.462808062148795,
+        "day_scan": [
+          {
+            "day": 0,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1398834567891685,
+            "relative_error": 0.05377493233417918
+          },
+          {
+            "day": 5,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1341906601921465,
+            "relative_error": 0.056585799451496
+          },
+          {
+            "day": 10,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1304334763227324,
+            "relative_error": 0.05844917005962369
+          },
+          {
+            "day": 15,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1279537758142464,
+            "relative_error": 0.05968257887471862
+          },
+          {
+            "day": 20,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1263172004335513,
+            "relative_error": 0.060498191154760406
+          },
+          {
+            "day": 25,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.125237078472993,
+            "relative_error": 0.06103717449784307
+          },
+          {
+            "day": 30,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1245242097213146,
+            "relative_error": 0.061393197857147586
+          },
+          {
+            "day": 35,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1240537240942494,
+            "relative_error": 0.06162830031175681
+          },
+          {
+            "day": 40,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1237432086948904,
+            "relative_error": 0.06178352243762042
+          },
+          {
+            "day": 45,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1235382719070075,
+            "relative_error": 0.061885992219961494
+          },
+          {
+            "day": 50,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.123403015854713,
+            "relative_error": 0.06195363199734838
+          },
+          {
+            "day": 55,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1233137483305264,
+            "relative_error": 0.061998278235617876
+          },
+          {
+            "day": 60,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.123254832735014,
+            "relative_error": 0.06202774632396557
+          },
+          {
+            "day": 65,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1232159490824007,
+            "relative_error": 0.062047195837789726
+          },
+          {
+            "day": 70,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.123190286294368,
+            "relative_error": 0.06206003269572169
+          },
+          {
+            "day": 75,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1231733491332534,
+            "relative_error": 0.06206850505239214
+          },
+          {
+            "day": 80,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.123162170791029,
+            "relative_error": 0.062074096789744404
+          },
+          {
+            "day": 85,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1231547932066768,
+            "relative_error": 0.06207778730786506
+          },
+          {
+            "day": 90,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.123149924081208,
+            "relative_error": 0.0620802230237536
+          },
+          {
+            "day": 95,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1231467105113273,
+            "relative_error": 0.062081830575883235
+          },
+          {
+            "day": 100,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1231445895901393,
+            "relative_error": 0.06208289154547941
+          },
+          {
+            "day": 105,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.123143189805213,
+            "relative_error": 0.062083591775039526
+          },
+          {
+            "day": 110,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1231422659623758,
+            "relative_error": 0.06208405391944427
+          },
+          {
+            "day": 115,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.123141656236148,
+            "relative_error": 0.0620843589299469
+          },
+          {
+            "day": 120,
+            "phoretic_share": 0.281071079457498,
+            "adiabatic": 33.05685790418139,
+            "exact": 14.155872224575546,
+            "relative_error": 1.3352045977634965
+          },
+          {
+            "day": 125,
+            "phoretic_share": 0.26809985674378606,
+            "adiabatic": 33.612598985242656,
+            "exact": 30.097079716936765,
+            "relative_error": 0.11680599252051604
+          },
+          {
+            "day": 130,
+            "phoretic_share": 0.25618558735360913,
+            "adiabatic": 34.123055793909785,
+            "exact": 32.3919936959128,
+            "relative_error": 0.053441048249383005
+          },
+          {
+            "day": 135,
+            "phoretic_share": 0.2453321464503375,
+            "adiabatic": 34.58806230208133,
+            "exact": 33.00538087927446,
+            "relative_error": 0.04795222417205025
+          },
+          {
+            "day": 140,
+            "phoretic_share": 0.2355192399684904,
+            "adiabatic": 35.008487991851496,
+            "exact": 33.40196489776143,
+            "relative_error": 0.04809666434317261
+          },
+          {
+            "day": 145,
+            "phoretic_share": 0.22670965257096945,
+            "adiabatic": 35.38592732290442,
+            "exact": 33.743183380458575,
+            "relative_error": 0.04868372743388516
+          },
+          {
+            "day": 150,
+            "phoretic_share": 0.21885540991459568,
+            "adiabatic": 35.72243571545221,
+            "exact": 34.046451366965236,
+            "relative_error": 0.04922640337527673
+          },
+          {
+            "day": 155,
+            "phoretic_share": 0.21190272413475855,
+            "adiabatic": 36.020317665122334,
+            "exact": 34.31516669836216,
+            "relative_error": 0.04969088396827037
+          },
+          {
+            "day": 160,
+            "phoretic_share": 0.20579576723176088,
+            "adiabatic": 36.28196507540685,
+            "exact": 34.551577338201696,
+            "relative_error": 0.05008129499465608
+          },
+          {
+            "day": 165,
+            "phoretic_share": 0.20047941490665613,
+            "adiabatic": 36.50973970033354,
+            "exact": 34.75782598705045,
+            "relative_error": 0.050403431846853364
+          },
+          {
+            "day": 170,
+            "phoretic_share": 0.19590114306998918,
+            "adiabatic": 36.705891890150774,
+            "exact": 34.93596121005224,
+            "relative_error": 0.050662143498982015
+          },
+          {
+            "day": 175,
+            "phoretic_share": 0.19201226148071623,
+            "adiabatic": 36.87250773710999,
+            "exact": 35.08789145185385,
+            "relative_error": 0.05086131458497345
+          },
+          {
+            "day": 180,
+            "phoretic_share": 0.18876865064903106,
+            "adiabatic": 37.011477503486546,
+            "exact": 35.21535446733647,
+            "relative_error": 0.05100397435488113
+          },
+          {
+            "day": 185,
+            "phoretic_share": 0.1861311410687393,
+            "adiabatic": 37.1244793736889,
+            "exact": 35.31990174054993,
+            "relative_error": 0.051092374106669114
+          },
+          {
+            "day": 190,
+            "phoretic_share": 0.1840656452869477,
+            "adiabatic": 37.21297379584441,
+            "exact": 35.40289337787358,
+            "relative_error": 0.05112803630626739
+          },
+          {
+            "day": 195,
+            "phoretic_share": 0.18254312712859858,
+            "adiabatic": 37.278204800348085,
+            "exact": 35.46549986368008,
+            "relative_error": 0.05111178310289044
+          },
+          {
+            "day": 200,
+            "phoretic_share": 0.18153947019610334,
+            "adiabatic": 37.321205633884766,
+            "exact": 35.50870803773965,
+            "relative_error": 0.05104374944362222
+          },
+          {
+            "day": 205,
+            "phoretic_share": 0.1810352898740243,
+            "adiabatic": 37.34280681392972,
+            "exact": 35.5333294626113,
+            "relative_error": 0.05092338316403411
+          },
+          {
+            "day": 210,
+            "phoretic_share": 0.18101571912209236,
+            "adiabatic": 37.343645306265856,
+            "exact": 35.54000993703451,
+            "relative_error": 0.05074943345336158
+          },
+          {
+            "day": 215,
+            "phoretic_share": 0.18147018768906917,
+            "adiabatic": 37.324173984379364,
+            "exact": 35.52923936631994,
+            "relative_error": 0.050519928095081434
+          },
+          {
+            "day": 220,
+            "phoretic_share": 0.1823922063162224,
+            "adiabatic": 37.28467087507949,
+            "exact": 35.5013615262345,
+            "relative_error": 0.05023213961884765
+          },
+          {
+            "day": 225,
+            "phoretic_share": 0.1837791613536921,
+            "adiabatic": 37.22524795798687,
+            "exact": 35.456583500147545,
+            "relative_error": 0.0498825403703087
+          },
+          {
+            "day": 230,
+            "phoretic_share": 0.18563212040142746,
+            "adiabatic": 37.145859492683435,
+            "exact": 35.39498474596199,
+            "relative_error": 0.04946674675205753
+          },
+          {
+            "day": 235,
+            "phoretic_share": 0.18795564568185855,
+            "adiabatic": 37.04631001460263,
+            "exact": 35.31652589831655,
+            "relative_error": 0.048979452884649
+          },
+          {
+            "day": 240,
+            "phoretic_share": 0.1907576083601929,
+            "adiabatic": 36.92626229031949,
+            "exact": 35.2210575092307,
+            "relative_error": 0.04841435498187119
+          },
+          {
+            "day": 245,
+            "phoretic_share": 0.19404899377528245,
+            "adiabatic": 36.78524566226966,
+            "exact": 35.108329031991055,
+            "relative_error": 0.047764068428052475
+          },
+          {
+            "day": 250,
+            "phoretic_share": 0.19784368419368673,
+            "adiabatic": 36.62266535646799,
+            "exact": 34.97799817144403,
+            "relative_error": 0.047020048916540436
+          },
+          {
+            "day": 255,
+            "phoretic_share": 0.20215820215200117,
+            "adiabatic": 36.43781347878978,
+            "exact": 34.829635925975886,
+            "relative_error": 0.04617267766541633
+          },
+          {
+            "day": 260,
+            "phoretic_share": 0.20701139355943957,
+            "adiabatic": 36.22988259217291,
+            "exact": 34.662633735710706,
+            "relative_error": 0.04521436162098591
+          },
+          {
+            "day": 265,
+            "phoretic_share": 0.2124240255709752,
+            "adiabatic": 35.997982945403464,
+            "exact": 34.47442319178295,
+            "relative_error": 0.04419391573703435
+          },
+          {
+            "day": 270,
+            "phoretic_share": 0.21841826989328977,
+            "adiabatic": 35.74116461043594,
+            "exact": 34.232230390424625,
+            "relative_error": 0.044079342853259984
+          },
+          {
+            "day": 275,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 31.783115622372673,
+            "relative_error": -0.92905177794169
+          },
+          {
+            "day": 280,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 21.698401645426785,
+            "relative_error": -0.8960773433117689
+          },
+          {
+            "day": 285,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 15.042600049451654,
+            "relative_error": -0.8500953600130294
+          },
+          {
+            "day": 290,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 10.649843348846476,
+            "relative_error": -0.7882639705564047
+          },
+          {
+            "day": 295,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 7.750671678739012,
+            "relative_error": -0.709063209183968
+          },
+          {
+            "day": 300,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 5.837249894120535,
+            "relative_error": -0.6136955611319127
+          },
+          {
+            "day": 305,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 4.57441231559968,
+            "relative_error": -0.5070502199394715
+          },
+          {
+            "day": 310,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 3.7409532416904945,
+            "relative_error": -0.39722434385144945
+          },
+          {
+            "day": 315,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 3.1908793136617124,
+            "relative_error": -0.29331218036781603
+          },
+          {
+            "day": 320,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.827836500590661,
+            "relative_error": -0.2025863077974861
+          },
+          {
+            "day": 325,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.5882321904892827,
+            "relative_error": -0.12876613111949764
+          },
+          {
+            "day": 330,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.43009595062341,
+            "relative_error": -0.07207139524570816
+          },
+          {
+            "day": 335,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.325727751288608,
+            "relative_error": -0.030430133694006156
+          },
+          {
+            "day": 340,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.2568458742818764,
+            "relative_error": -0.0008375979159156444
+          },
+          {
+            "day": 345,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.2113845842903084,
+            "relative_error": 0.019703022667452386
+          },
+          {
+            "day": 350,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1813806270703733,
+            "relative_error": 0.03372860146350254
+          },
+          {
+            "day": 355,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1615783414689034,
+            "relative_error": 0.04319862094319338
+          },
+          {
+            "day": 360,
+            "phoretic_share": 1.0,
+            "adiabatic": 2.2549555448810352,
+            "exact": 2.1485090482477522,
+            "relative_error": 0.049544355756889535
+          }
+        ],
+        "kill_scan": [
+          {
+            "efficacy": 0.0,
+            "adiabatic": 45.09911089762066,
+            "exact": 42.46280806207611,
+            "relative_error": 0.062084985799586434
+          },
+          {
+            "efficacy": 0.09,
+            "adiabatic": 41.0401909168348,
+            "exact": 38.641456296236285,
+            "relative_error": 0.062076713729657174
+          },
+          {
+            "efficacy": 0.18,
+            "adiabatic": 36.981270936048944,
+            "exact": 34.82010453039646,
+            "relative_error": 0.06206662601388446
+          },
+          {
+            "efficacy": 0.27,
+            "adiabatic": 32.922350955263084,
+            "exact": 30.998752764556638,
+            "relative_error": 0.062054051184467385
+          },
+          {
+            "efficacy": 0.36,
+            "adiabatic": 28.863430974477225,
+            "exact": 27.177400998716816,
+            "relative_error": 0.062037940119440194
+          },
+          {
+            "efficacy": 0.44999999999999996,
+            "adiabatic": 24.804510993691366,
+            "exact": 23.356049232876998,
+            "relative_error": 0.0620165570971416
+          },
+          {
+            "efficacy": 0.54,
+            "adiabatic": 20.745591012905503,
+            "exact": 19.534697467037173,
+            "relative_error": 0.06198680823757785
+          },
+          {
+            "efficacy": 0.63,
+            "adiabatic": 16.686671032119644,
+            "exact": 15.713345701197355,
+            "relative_error": 0.06194259003975988
+          },
+          {
+            "efficacy": 0.72,
+            "adiabatic": 12.627751051333787,
+            "exact": 11.891993935357533,
+            "relative_error": 0.06186995385094218
+          },
+          {
+            "efficacy": 0.8099999999999999,
+            "adiabatic": 8.568831070547928,
+            "exact": 8.070642169517717,
+            "relative_error": 0.061728532942748604
+          },
+          {
+            "efficacy": 0.8999999999999999,
+            "adiabatic": 4.5099110897620704,
+            "exact": 4.249290403677898,
+            "relative_error": 0.06133275472502353
+          },
+          {
+            "efficacy": 0.99,
+            "adiabatic": 0.45099110897620703,
+            "exact": 0.42793863783807357,
+            "relative_error": 0.05386863699569999
+          }
+        ],
+        "untreated_relative_error": 0.06208498579776833,
+        "days_after_switch_off_until_within_10pct": 55.75
+      },
+      {
+        "brood_days": 183,
+        "brood_start": 105.0,
+        "brood_end": 288.0,
+        "untreated_adiabatic": 93.46736348852798,
+        "untreated_exact": 87.16451489897634,
+        "day_scan": [
+          {
+            "day": 0,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.463232848905056,
+            "relative_error": 0.047081416684970456
+          },
+          {
+            "day": 5,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.427529852124691,
+            "relative_error": 0.05552493839962236
+          },
+          {
+            "day": 10,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.403966262365825,
+            "relative_error": 0.06117256491330503
+          },
+          {
+            "day": 15,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.388414549290913,
+            "relative_error": 0.06493316024155771
+          },
+          {
+            "day": 20,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.378150587712108,
+            "relative_error": 0.06742974705869287
+          },
+          {
+            "day": 25,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.371376484646429,
+            "relative_error": 0.06908388944321264
+          },
+          {
+            "day": 30,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.366905650266125,
+            "relative_error": 0.07017841664190794
+          },
+          {
+            "day": 35,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.363954948174106,
+            "relative_error": 0.07090202120023181
+          },
+          {
+            "day": 40,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.362007516869538,
+            "relative_error": 0.07138012861113041
+          },
+          {
+            "day": 45,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.360722233379558,
+            "relative_error": 0.07169590822677652
+          },
+          {
+            "day": 50,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.359873960247491,
+            "relative_error": 0.07190442132898656
+          },
+          {
+            "day": 55,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.359314109201642,
+            "relative_error": 0.07204208216192898
+          },
+          {
+            "day": 60,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.35894461359767,
+            "relative_error": 0.07213295618574578
+          },
+          {
+            "day": 65,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.358700750515547,
+            "relative_error": 0.07219294049348002
+          },
+          {
+            "day": 70,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.358539803532305,
+            "relative_error": 0.07223253316143885
+          },
+          {
+            "day": 75,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.358433580273065,
+            "relative_error": 0.07225866549367188
+          },
+          {
+            "day": 80,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.358363474076635,
+            "relative_error": 0.07227591324665861
+          },
+          {
+            "day": 85,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.3583172047490955,
+            "relative_error": 0.07228729688009139
+          },
+          {
+            "day": 90,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.358286667495924,
+            "relative_error": 0.0722948100868066
+          },
+          {
+            "day": 95,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.358266513240777,
+            "relative_error": 0.07229976877924305
+          },
+          {
+            "day": 100,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.358253211651475,
+            "relative_error": 0.07230304148746813
+          },
+          {
+            "day": 105,
+            "phoretic_share": 0.3257597779446298,
+            "adiabatic": 64.54185129218975,
+            "exact": 4.358244432747137,
+            "relative_error": 13.809139847052363
+          },
+          {
+            "day": 110,
+            "phoretic_share": 0.31000043701921515,
+            "adiabatic": 65.94118613647434,
+            "exact": 53.58156841855435,
+            "relative_error": 0.23066920365922106
+          },
+          {
+            "day": 115,
+            "phoretic_share": 0.295063271516362,
+            "adiabatic": 67.26751674014065,
+            "exact": 62.561415436834174,
+            "relative_error": 0.0752237025081064
+          },
+          {
+            "day": 120,
+            "phoretic_share": 0.281071079457498,
+            "adiabatic": 68.50993937624943,
+            "exact": 64.80675705218313,
+            "relative_error": 0.057141916869632325
+          },
+          {
+            "day": 125,
+            "phoretic_share": 0.26809985674378606,
+            "adiabatic": 69.66170606510894,
+            "exact": 65.97803898686668,
+            "relative_error": 0.055831715140480576
+          },
+          {
+            "day": 130,
+            "phoretic_share": 0.25618558735360913,
+            "adiabatic": 70.71962164551125,
+            "exact": 66.93452953958747,
+            "relative_error": 0.05654917024082673
+          },
+          {
+            "day": 135,
+            "phoretic_share": 0.2453321464503375,
+            "adiabatic": 71.68334202621823,
+            "exact": 67.7929454535459,
+            "relative_error": 0.05738645144631116
+          },
+          {
+            "day": 140,
+            "phoretic_share": 0.2355192399684904,
+            "adiabatic": 72.55466919838507,
+            "exact": 68.56865982102747,
+            "relative_error": 0.05813165063691739
+          },
+          {
+            "day": 145,
+            "phoretic_share": 0.22670965257096945,
+            "adiabatic": 73.33690766047972,
+            "exact": 69.26578834395437,
+            "relative_error": 0.05877532637482341
+          },
+          {
+            "day": 150,
+            "phoretic_share": 0.21885540991459568,
+            "adiabatic": 74.03431724610559,
+            "exact": 69.88805885435819,
+            "relative_error": 0.05932713627642605
+          },
+          {
+            "day": 155,
+            "phoretic_share": 0.21190272413475855,
+            "adiabatic": 74.65167399466087,
+            "exact": 70.43963992931555,
+            "relative_error": 0.059796359969642054
+          },
+          {
+            "day": 160,
+            "phoretic_share": 0.20579576723176088,
+            "adiabatic": 75.19393509728906,
+            "exact": 70.92492508364892,
+            "relative_error": 0.06019054667460377
+          },
+          {
+            "day": 165,
+            "phoretic_share": 0.20047941490665613,
+            "adiabatic": 75.66599526073253,
+            "exact": 71.3482970044602,
+            "relative_error": 0.06051578576574035
+          },
+          {
+            "day": 170,
+            "phoretic_share": 0.19590114306998918,
+            "adiabatic": 76.07251830874422,
+            "exact": 71.7139598246425,
+            "relative_error": 0.06077698811722887
+          },
+          {
+            "day": 175,
+            "phoretic_share": 0.19201226148071623,
+            "adiabatic": 76.41782764235921,
+            "exact": 72.0258309990188,
+            "relative_error": 0.06097807664864363
+          },
+          {
+            "day": 180,
+            "phoretic_share": 0.18876865064903106,
+            "adiabatic": 76.70584080734864,
+            "exact": 72.28747765920888,
+            "relative_error": 0.061122109820592074
+          },
+          {
+            "day": 185,
+            "phoretic_share": 0.1861311410687393,
+            "adiabatic": 76.94003582066196,
+            "exact": 72.50208457687442,
+            "relative_error": 0.06121136060690713
+          },
+          {
+            "day": 190,
+            "phoretic_share": 0.1840656452869477,
+            "adiabatic": 77.12343944343166,
+            "exact": 72.67244367788814,
+            "relative_error": 0.06124736613057946
+          },
+          {
+            "day": 195,
+            "phoretic_share": 0.18254312712859858,
+            "adiabatic": 77.25862991364976,
+            "exact": 72.80095764608505,
+            "relative_error": 0.06123095645575516
+          },
+          {
+            "day": 200,
+            "phoretic_share": 0.18153947019610334,
+            "adiabatic": 77.3477486226107,
+            "exact": 72.88965219322994,
+            "relative_error": 0.06116226782866763
+          },
+          {
+            "day": 205,
+            "phoretic_share": 0.1810352898740243,
+            "adiabatic": 77.39251680776685,
+            "exact": 72.94019323497913,
+            "relative_error": 0.061040742769139955
+          },
+          {
+            "day": 210,
+            "phoretic_share": 0.18101571912209236,
+            "adiabatic": 77.39425457302218,
+            "exact": 72.95390641926839,
+            "relative_error": 0.06086511842470732
+          },
+          {
+            "day": 215,
+            "phoretic_share": 0.18147018768906917,
+            "adiabatic": 77.35390049321563,
+            "exact": 72.93179738752121,
+            "relative_error": 0.06063340359209435
+          },
+          {
+            "day": 220,
+            "phoretic_share": 0.1823922063162224,
+            "adiabatic": 77.27203077555667,
+            "exact": 72.87457181723106,
+            "relative_error": 0.06034284454328476
+          },
+          {
+            "day": 225,
+            "phoretic_share": 0.1837791613536921,
+            "adiabatic": 77.14887749645872,
+            "exact": 72.78265479383766,
+            "relative_error": 0.0599898796627949
+          },
+          {
+            "day": 230,
+            "phoretic_share": 0.18563212040142746,
+            "adiabatic": 76.9843458594569,
+            "exact": 72.65620942265559,
+            "relative_error": 0.0595700831517878
+          },
+          {
+            "day": 235,
+            "phoretic_share": 0.18795564568185855,
+            "adiabatic": 76.7780307665941,
+            "exact": 72.49515489743897,
+            "relative_error": 0.05907809804964548
+          },
+          {
+            "day": 240,
+            "phoretic_share": 0.1907576083601929,
+            "adiabatic": 76.5292333056638,
+            "exact": 72.29918444380912,
+            "relative_error": 0.05850755986248024
+          },
+          {
+            "day": 245,
+            "phoretic_share": 0.19404899377528245,
+            "adiabatic": 76.23697804453943,
+            "exact": 72.06778378913636,
+            "relative_error": 0.05785101242466051
+          },
+          {
+            "day": 250,
+            "phoretic_share": 0.19784368419368673,
+            "adiabatic": 75.90003232130917,
+            "exact": 71.8002509530529,
+            "relative_error": 0.05709981948303966
+          },
+          {
+            "day": 255,
+            "phoretic_share": 0.20215820215200117,
+            "adiabatic": 75.51692903393598,
+            "exact": 71.49571835402949,
+            "relative_error": 0.05624407688295996
+          },
+          {
+            "day": 260,
+            "phoretic_share": 0.20701139355943957,
+            "adiabatic": 75.08599477884547,
+            "exact": 71.15317816576187,
+            "relative_error": 0.05527253616024752
+          },
+          {
+            "day": 265,
+            "phoretic_share": 0.2124240255709752,
+            "adiabatic": 74.60538555737621,
+            "exact": 70.77150873384504,
+            "relative_error": 0.05417260267757573
+          },
+          {
+            "day": 270,
+            "phoretic_share": 0.21841826989328977,
+            "adiabatic": 74.07313265510903,
+            "exact": 70.34944879299677,
+            "relative_error": 0.05293124432387808
+          },
+          {
+            "day": 275,
+            "phoretic_share": 0.2250170379958445,
+            "adiabatic": 73.48720167113194,
+            "exact": 69.8847379062486,
+            "relative_error": 0.05154864814283333
+          },
+          {
+            "day": 280,
+            "phoretic_share": 0.23224313120513587,
+            "adiabatic": 72.84556798456686,
+            "exact": 69.36216017243726,
+            "relative_error": 0.05022057853258466
+          },
+          {
+            "day": 285,
+            "phoretic_share": 0.24011816674791442,
+            "adiabatic": 72.14631211548301,
+            "exact": 68.60766910032142,
+            "relative_error": 0.05157795129269327
+          },
+          {
+            "day": 290,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 57.83437749860522,
+            "relative_error": -0.9191939400655067
+          },
+          {
+            "day": 295,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 39.6519051468245,
+            "relative_error": -0.8821401353321691
+          },
+          {
+            "day": 300,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 27.65167103707115,
+            "relative_error": -0.8309914736016835
+          },
+          {
+            "day": 305,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 19.73164698006699,
+            "relative_error": -0.7631536698813098
+          },
+          {
+            "day": 310,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 14.50451719856267,
+            "relative_error": -0.6777991221321374
+          },
+          {
+            "day": 315,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 11.054668368262922,
+            "relative_error": -0.5772493557705202
+          },
+          {
+            "day": 320,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 8.777805640901736,
+            "relative_error": -0.4675926574803595
+          },
+          {
+            "day": 325,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 7.275100991909963,
+            "relative_error": -0.35762153960154386
+          },
+          {
+            "day": 330,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 6.283332259870118,
+            "relative_error": -0.2562277496808667
+          },
+          {
+            "day": 335,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 5.628775677474134,
+            "relative_error": -0.16973629041057503
+          },
+          {
+            "day": 340,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 5.196775448573827,
+            "relative_error": -0.10071770068323127
+          },
+          {
+            "day": 345,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.9116599938869445,
+            "relative_error": -0.04851553644941209
+          },
+          {
+            "day": 350,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.723486893063047,
+            "relative_error": -0.010610534076054834
+          },
+          {
+            "day": 355,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.599294692090531,
+            "relative_error": 0.01610540034828767
+          },
+          {
+            "day": 360,
+            "phoretic_share": 1.0,
+            "adiabatic": 4.673368174426403,
+            "exact": 4.517329189574527,
+            "relative_error": 0.0345423099144504
+          }
+        ],
+        "kill_scan": [
+          {
+            "efficacy": 0.0,
+            "adiabatic": 93.46736348852798,
+            "exact": 87.1645148987975,
+            "relative_error": 0.07230979942983007
+          },
+          {
+            "efficacy": 0.09,
+            "adiabatic": 85.05530077456046,
+            "exact": 79.32159617458942,
+            "relative_error": 0.0722842816646172
+          },
+          {
+            "efficacy": 0.18,
+            "adiabatic": 76.64323806059295,
+            "exact": 71.47867745038133,
+            "relative_error": 0.07225316408234783
+          },
+          {
+            "efficacy": 0.27,
+            "adiabatic": 68.23117534662542,
+            "exact": 63.63575872617323,
+            "relative_error": 0.07221437620043814
+          },
+          {
+            "efficacy": 0.36,
+            "adiabatic": 59.819112632657905,
+            "exact": 55.79284000196514,
+            "relative_error": 0.07216468332766279
+          },
+          {
+            "efficacy": 0.44999999999999996,
+            "adiabatic": 51.40704991869039,
+            "exact": 47.94992127775704,
+            "relative_error": 0.07209873444645343
+          },
+          {
+            "efficacy": 0.54,
+            "adiabatic": 42.99498720472287,
+            "exact": 40.10700255354895,
+            "relative_error": 0.07200699297630186
+          },
+          {
+            "efficacy": 0.63,
+            "adiabatic": 34.58292449075535,
+            "exact": 32.26408382934087,
+            "relative_error": 0.07187064953339029
+          },
+          {
+            "efficacy": 0.72,
+            "adiabatic": 26.170861776787838,
+            "exact": 24.42116510513278,
+            "relative_error": 0.07164673200982175
+          },
+          {
+            "efficacy": 0.8099999999999999,
+            "adiabatic": 17.758799062820323,
+            "exact": 16.578246380924693,
+            "relative_error": 0.07121095046904369
+          },
+          {
+            "efficacy": 0.8999999999999999,
+            "adiabatic": 9.346736348852806,
+            "exact": 8.735327656716606,
+            "relative_error": 0.06999264551525863
+          },
+          {
+            "efficacy": 0.99,
+            "adiabatic": 0.9346736348852807,
+            "exact": 0.8924089325085098,
+            "relative_error": 0.04736024129427663
+          }
+        ],
+        "untreated_relative_error": 0.07230979942763005,
+        "days_after_switch_off_until_within_10pct": 57.0
+      }
+    ]
+  },
+  "ramp_final_adults": -8.981126133771366e-10
+}

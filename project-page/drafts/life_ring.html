@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life ring: bee and Varroa life loop (draft)</title>
+<style>
+:root{
+  --paper: oklch(95.8% 0.024 90);
+  --paper-2: oklch(92.6% 0.030 90);
+  --paper-3: oklch(89% 0.034 90);
+  --ink: oklch(23% 0.050 152);
+  --ink-2: oklch(33% 0.048 150);
+  --muted: oklch(46% 0.034 142);
+  --rule: oklch(83% 0.024 112);
+  --rule-2: oklch(68% 0.042 138);
+  --accent: oklch(46% 0.135 142);
+  --bee: oklch(36% 0.060 150);
+  --bee-soft: oklch(80% 0.050 140);
+  --mite: oklch(54% 0.140 46);
+  --mite-soft: oklch(82% 0.065 55);
+  --brood: oklch(88% 0.060 75);
+
+  /* derived tints used only by the life scene */
+  --honey: oklch(76% 0.120 78);
+  --thorax: oklch(50% 0.075 60);
+  --fuzz: oklch(72% 0.085 76);
+  --bee-dark: oklch(27% 0.030 62);
+  --bee-line: oklch(31% 0.035 62);
+  --eye: oklch(33% 0.030 52);
+  --eye-pink: oklch(72% 0.080 12);
+  --wing: oklch(98.5% 0.006 210);
+  --wax: var(--brood);
+  --wax-edge: oklch(72% 0.072 68);
+  --cell-in: oklch(80.5% 0.072 70);
+  --cell-deep: oklch(73% 0.078 64);
+  --cell-cool: oklch(88% 0.016 235);
+  --lid: oklch(75% 0.088 62);
+  --lid-edge: oklch(60% 0.085 55);
+  --grub: oklch(98% 0.010 95);
+  --grub-edge: oklch(68% 0.045 78);
+  --jelly: oklch(96.5% 0.030 100);
+  --mite-dark: oklch(37% 0.100 40);
+  --mite-ink: oklch(45% 0.120 44);
+  --winter: oklch(90% 0.020 232);
+}
+html,body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hanken Grotesk","Noto Sans SC","Microsoft YaHei",sans-serif;}
+.demo{max-width:980px;margin:32px auto;padding:0 20px;}
+#life{display:block;width:100%;height:auto;}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:14px;color:var(--muted);}
+.controls button{font:inherit;color:var(--ink);background:var(--paper-2);border:1px solid var(--rule-2);
+  border-radius:999px;padding:5px 14px;cursor:pointer;}
+.controls button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.controls .sep{width:1px;height:20px;background:var(--rule);margin:0 6px;}
+</style>
+</head>
+<body>
+<main class="demo">
+  <svg id="life" viewBox="0 0 640 260"></svg>
+  <div class="controls">
+    <button id="btnSeason" type="button">Winter</button>
+    <button id="btnLang" type="button">中文</button>
+    <span class="sep"></span>
+    <span id="speedLbl">Speed</span>
+    <button type="button" data-speed="0.5">0.5×</button>
+    <button type="button" data-speed="1" aria-pressed="true">1×</button>
+    <button type="button" data-speed="2">2×</button>
+    <button type="button" data-speed="4">4×</button>
+  </div>
+</main>
+
+<script>
+/*
+ * createLifeScene(svg, T) -> { update(p, brood) }
+ * p in [0,1): phase of one worker-bee life loop. brood: true = brood season, false = winter.
+ * Draws once; update() only sets attributes / transforms.
+ */
+function createLifeScene(svg, T){
+  T = T || {};
+  var L = function(k){ return T[k] == null ? '' : String(T[k]); };
+  var NS = 'http://www.w3.org/2000/svg';
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('viewBox', '0 0 640 260');
+  svg.setAttribute('role', 'img');
+  var uid = 'lr' + Math.random().toString(36).slice(2, 8);
+  var nClip = 0;
+
+  function E(tag, a, parent){
+    var n = document.createElementNS(NS, tag);
+    if (a) for (var k in a){
+      var v = a[k]; if (v == null) continue;
+      if (k === 'fill' || k === 'stroke') n.style[k] = v; else n.setAttribute(k, v);
+    }
+    (parent || svg).appendChild(n);
+    return n;
+  }
+  function A(n, k, v){ n.setAttribute(k, v); }
+
+  /* ---------- math ---------- */
+  function clamp(x, a, b){ a = a == null ? 0 : a; b = b == null ? 1 : b; return x < a ? a : x > b ? b : x; }
+  function sm(a, b, x){ var t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+  function ease(t){ t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+  function lp(P, Q, t){ return {x: lerp(P.x, Q.x, t), y: lerp(P.y, Q.y, t)}; }
+  function bz(a, b, c, d, t){ var u = 1 - t;
+    return {x: u*u*u*a.x + 3*u*u*t*b.x + 3*u*t*t*c.x + t*t*t*d.x,
+            y: u*u*u*a.y + 3*u*u*t*b.y + 3*u*t*t*c.y + t*t*t*d.y}; }
+  function qb(a, b, c, t){ var u = 1 - t;
+    return {x: u*u*a.x + 2*u*t*b.x + t*t*c.x, y: u*u*a.y + 2*u*t*b.y + t*t*c.y}; }
+  function bump(a, b, c, x){ return sm(a, b, x) * (1 - sm(b, c, x)); }
+  function f(n){ return (+n).toFixed(2); }
+  function hex(x, y, r){ var d = '';
+    for (var k = 0; k < 6; k++){ var a = (-90 + 60 * k) * Math.PI / 180;
+      d += (k ? 'L' : 'M') + f(x + r * Math.cos(a)) + ',' + f(y + r * Math.sin(a)); }
+    return d + 'Z'; }
+  function arcC(cx, cy, r, a0, a1){
+    var p0 = a0 * Math.PI / 180, p1 = a1 * Math.PI / 180;
+    return 'M' + f(cx + r * Math.cos(p0)) + ',' + f(cy + r * Math.sin(p0)) +
+           'A' + r + ',' + r + ' 0 1 1 ' + f(cx + r * Math.cos(p1)) + ',' + f(cy + r * Math.sin(p1)); }
+
+  /* ---------- accessible name ---------- */
+  var titleEl = E('title'); titleEl.id = uid + 't';
+  var descEl = E('desc'); descEl.id = uid + 'd';
+  svg.setAttribute('aria-labelledby', uid + 't ' + uid + 'd');
+  titleEl.textContent = [L('queen'), L('egg'), L('larva'), L('capped'), L('pupa'), L('hive'), L('forager'), L('dies')]
+    .filter(Boolean).join(' → ');
+  var descSummer = L('mites') + ': ' + L('slip') + '; ' + L('out') + '. ' + L('dose') + '. ' + L('harm') + '.';
+  var descWinter = L('winter') + '. ' + L('dose') + '.';
+  descEl.textContent = descSummer;
+
+  var defs = E('defs');
+
+  /* ---------- geometry plan ----------
+     Life ring: ellipse C(320,140) rx214 ry86, run clockwise.
+     Comb arc along the top of the ring (cells snapped to a real hex grid).
+     Inner mite loop: between the bee cluster (320,188) and a cut-away cell (320,118). */
+  var C = {x: 320, y: 140}, RX = 214, RY = 86;
+  var HR = 13, HW = Math.sqrt(3) * HR, HV = 1.5 * HR;
+  var cells = [];
+  for (var r = -1; r <= 4; r++){
+    var cy = 54 + r * HV, off = (r & 1) ? HW / 2 : 0;
+    for (var n = -12; n <= 12; n++){
+      var cx = 320 + off + n * HW;
+      var dx = (cx - C.x) / RX, dy = (cy - C.y) / RY, rho = Math.hypot(dx, dy);
+      var ang = Math.atan2(dy, dx) * 180 / Math.PI; if (ang < 0) ang += 360;
+      if (rho >= 0.80 && rho <= 1.06 && ang >= 208 && ang <= 332) cells.push({x: cx, y: cy});
+    }
+  }
+  function nearest(pt){ var best = null, bd = 1e9;
+    cells.forEach(function(c){ var d = Math.hypot(c.x - pt.x, c.y - pt.y); if (d < bd){ bd = d; best = c; } });
+    return best; }
+  var cEgg = nearest({x: 142, y: 92}), cLarva = nearest({x: 220, y: 70}),
+      cCap = nearest({x: 320, y: 54}), cEm = nearest({x: 420, y: 70});
+  [cEgg, cLarva, cCap, cEm].forEach(function(c){ c.stage = true; });
+
+  var P = [ {x: 106, y: 140},             // 0 queen
+            {x: cEgg.x, y: cEgg.y},       // 1 egg
+            {x: cLarva.x, y: cLarva.y},   // 2 larva
+            {x: cCap.x, y: cCap.y},       // 3 capped
+            {x: cEm.x, y: cEm.y},         // 4 emerge
+            {x: 533, y: 132},             // 5 hive bee
+            {x: 484, y: 195},             // 6 forager
+            {x: 283, y: 224},             // 7 dies
+            {x: 150, y: 192} ];           // 8 (waypoint)
+  var NP = P.length;
+  function segCtl(k){ var p0 = P[(k - 1 + NP) % NP], p1 = P[k % NP], p2 = P[(k + 1) % NP], p3 = P[(k + 2) % NP];
+    return [p1, {x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6},
+                {x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6}, p2]; }
+  var SEG = []; for (var k = 0; k < NP; k++) SEG.push(segCtl(k));
+  function ringPt(fv){ fv = ((fv % NP) + NP) % NP; var k = Math.floor(fv), t = fv - k, s = SEG[k];
+    return bz(s[0], s[1], s[2], s[3], t); }
+
+  /* stops of the bee's life on the ring: [anchor index, phase] */
+  var STOPS = [[0, 0], [1, .07], [2, .17], [3, .30], [4, .55], [5, .64], [6, .76], [7, .88], [9, 1]];
+  function cursorF(p){
+    for (var j = 0; j < STOPS.length - 1; j++){
+      if (p >= STOPS[j][1] && p < STOPS[j + 1][1]){
+        var u = (p - STOPS[j][1]) / (STOPS[j + 1][1] - STOPS[j][1]);
+        var s = ease((u - 0.5) / 0.5);
+        return STOPS[j][0] + (STOPS[j + 1][0] - STOPS[j][0]) * s;
+      }
+    }
+    return 0;
+  }
+
+  /* ---------- layers ---------- */
+  var gPlate = E('g'), gTrack = E('g'), gComb = E('g'), gCool = E('g', {opacity: 0}),
+      gBroodBg = E('g'), gStage = E('g'), gStageRim = E('g'), gConn = E('g'), gBubble = E('g'),
+      gLanes = E('g'), gRingBees = E('g'), gCluster = E('g'), gWave = E('g'),
+      gMites = E('g'), gCursor = E('g'), gLabels = E('g');
+
+  /* hive interior plate (summer warm, winter cool) */
+  E('ellipse', {cx: C.x, cy: C.y, rx: RX, ry: RY, fill: 'var(--paper-2)'}, gPlate);
+  var plateCool = E('ellipse', {cx: C.x, cy: C.y, rx: RX, ry: RY, fill: 'var(--winter)', opacity: 0}, gPlate);
+
+  /* track */
+  var dTrack = 'M' + f(P[0].x) + ',' + f(P[0].y);
+  SEG.forEach(function(s){ dTrack += 'C' + f(s[1].x) + ',' + f(s[1].y) + ' ' + f(s[2].x) + ',' + f(s[2].y) + ' ' + f(s[3].x) + ',' + f(s[3].y); });
+  E('path', {d: dTrack + 'Z', fill: 'none', stroke: 'var(--rule-2)', 'stroke-width': 1.3,
+             'stroke-dasharray': '0.1 4.2', 'stroke-linecap': 'round'}, gTrack);
+  [0.5, 5.5, 6.5, 7.55, 8.5].forEach(function(fv){
+    var a = ringPt(fv), b = ringPt(fv + 0.02);
+    var deg = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    E('path', {d: 'M-2.6,-3 L1.2,0 L-2.6,3', fill: 'none', stroke: 'var(--rule-2)', 'stroke-width': 1.3,
+               'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+               transform: 'translate(' + f(a.x) + ',' + f(a.y) + ') rotate(' + f(deg) + ')'}, gTrack);
+  });
+
+  /* ---------- comb ---------- */
+  function h01(x, y){ var s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); }
+  function grub(parent, cx, cy, r, w, a0, a1){
+    var g = E('g', {}, parent), d = arcC(cx, cy, r, a0, a1);
+    E('path', {d: d, fill: 'none', stroke: 'var(--grub-edge)', 'stroke-width': w + 1.2, 'stroke-linecap': 'round'}, g);
+    E('path', {d: d, fill: 'none', stroke: 'var(--grub)', 'stroke-width': w, 'stroke-linecap': 'round'}, g);
+    var ticks = '';
+    for (var i = 1; i < 6; i++){ var a = (a0 + (a1 - a0) * i / 6) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      ticks += 'M' + f(cx + (r - w * .42) * c) + ',' + f(cy + (r - w * .42) * s) + 'L' + f(cx + (r + w * .42) * c) + ',' + f(cy + (r + w * .42) * s); }
+    E('path', {d: ticks, fill: 'none', stroke: 'var(--grub-edge)', 'stroke-width': .45, 'stroke-opacity': .7}, g);
+    return g;
+  }
+  function lid(parent, x, y){
+    E('path', {d: hex(x, y, HR - 2.4), fill: 'var(--lid)', stroke: 'var(--lid-edge)', 'stroke-width': .55}, parent);
+    E('path', {d: hex(x - .9, y - 1.3, 5.2), fill: 'var(--paper)', 'fill-opacity': .32}, parent);
+  }
+  cells.forEach(function(c){
+    E('path', {d: hex(c.x, c.y, HR - .15), fill: 'var(--wax)', stroke: 'var(--wax-edge)', 'stroke-width': .7}, gComb);
+    E('path', {d: hex(c.x, c.y, HR - 2.4), fill: 'var(--cell-in)'}, gComb);
+    E('path', {d: hex(c.x + .7, c.y + 1.1, HR - 6), fill: 'var(--cell-deep)', 'fill-opacity': .6}, gComb);
+    E('path', {d: hex(c.x, c.y, HR - 2.4), fill: 'var(--cell-cool)'}, gCool);
+    if (!c.stage){
+      var hv = h01(c.x, c.y);
+      if (hv < .46) lid(gBroodBg, c.x, c.y);
+      else if (hv < .58) grub(gBroodBg, c.x, c.y, 3.2, 2.4, 35, 325);
+    } else {
+      E('path', {d: hex(c.x, c.y, HR - .15), fill: 'none', stroke: 'var(--ink-2)', 'stroke-width': .9, 'stroke-opacity': .75}, gStageRim);
+    }
+  });
+  /* stage overlays */
+  E('ellipse', {cx: cEgg.x, cy: cEgg.y, rx: 1.8, ry: 3.8, transform: 'rotate(18 ' + f(cEgg.x) + ' ' + f(cEgg.y) + ')',
+                fill: 'var(--grub)', stroke: 'var(--grub-edge)', 'stroke-width': .6}, gStage);
+  var larvaStage = E('g', {}, gStage);
+  grub(larvaStage, cLarva.x, cLarva.y, 5.1, 4.2, 35, 325);
+  var capStage = E('g', {}, gStage); lid(capStage, cCap.x, cCap.y);
+  var emStage = E('g', {}, gStage); lid(emStage, cEm.x, cEm.y);
+  var holeD = '';
+  for (var i = 0; i < 14; i++){ var a = i / 14 * Math.PI * 2, rr = 6 + ((i % 2) ? 1.1 : -.4) + (i % 3 === 0 ? .5 : 0);
+    holeD += (i ? 'L' : 'M') + f(cEm.x + rr * Math.cos(a)) + ',' + f(cEm.y + rr * Math.sin(a)); }
+  E('path', {d: holeD + 'Z', fill: 'var(--cell-deep)', stroke: 'var(--lid-edge)', 'stroke-width': .5}, emStage);
+  var emHead = E('g', {}, emStage);
+  E('circle', {cx: 0, cy: 0, r: 4.3, fill: 'var(--bee-dark)'}, emHead);
+  E('ellipse', {cx: -2.5, cy: -.3, rx: 1.3, ry: 2.2, fill: 'var(--eye)', stroke: 'var(--fuzz)', 'stroke-width': .35}, emHead);
+  E('ellipse', {cx: 2.5, cy: -.3, rx: 1.3, ry: 2.2, fill: 'var(--eye)', stroke: 'var(--fuzz)', 'stroke-width': .35}, emHead);
+  var emAnt = E('path', {d: 'M-1,-3 Q-2.2,-6.4 -4.4,-7.6 M1,-3 Q2.2,-6.4 4.4,-7.6', fill: 'none', stroke: 'var(--bee-dark)',
+                         'stroke-width': .9, 'stroke-linecap': 'round'}, emHead);
+  [[-7.6, 4.8], [8.2, 3.6], [5.6, -7.4]].forEach(function(q){
+    E('path', {d: hex(cEm.x + q[0], cEm.y + q[1], 1.1), fill: 'var(--lid)', stroke: 'var(--lid-edge)', 'stroke-width': .3}, emStage); });
+
+  /* ---------- cut-away cell (inner loop top) ---------- */
+  var BC = {x: 320, y: 118}, BR = 27;
+  var capL = {x: cCap.x - HR * Math.cos(Math.PI / 6), y: cCap.y + HR / 2},
+      capR = {x: cCap.x + HR * Math.cos(Math.PI / 6), y: cCap.y + HR / 2};
+  function tangent(Pt, side){ var d = Math.hypot(Pt.x - BC.x, Pt.y - BC.y), base = Math.atan2(Pt.y - BC.y, Pt.x - BC.x),
+      al = Math.acos(BR / d), a = base + side * al; return {x: BC.x + BR * Math.cos(a), y: BC.y + BR * Math.sin(a)}; }
+  var tL = tangent(capL, 1), tR = tangent(capR, -1);
+  if (tL.x > BC.x){ tL = tangent(capL, -1); } if (tR.x < BC.x){ tR = tangent(capR, 1); }
+  E('path', {d: 'M' + f(capL.x) + ',' + f(capL.y) + 'L' + f(tL.x) + ',' + f(tL.y) + 'M' + f(capR.x) + ',' + f(capR.y) + 'L' + f(tR.x) + ',' + f(tR.y),
+             fill: 'none', stroke: 'var(--rule-2)', 'stroke-width': .9}, gConn);
+  var bClip = uid + 'bc';
+  var cpB = E('clipPath', {id: bClip}, defs); E('circle', {cx: BC.x, cy: BC.y, r: BR - .5}, cpB);
+  var gB = E('g', {'clip-path': 'url(#' + bClip + ')'}, gBubble);
+  E('circle', {cx: BC.x, cy: BC.y, r: BR, fill: 'var(--paper)'}, gB);
+  E('rect', {x: 285, y: 86, width: 70, height: 55, fill: 'var(--wax)'}, gB);
+  function cellSec(x0){ return 'M' + x0 + ',141 L' + x0 + ',102 A9,9 0 0 1 ' + (x0 + 18) + ',102 L' + (x0 + 18) + ',141Z'; }
+  [289, 311, 333].forEach(function(x0){ E('path', {d: cellSec(x0), fill: 'var(--cell-in)', stroke: 'var(--wax-edge)', 'stroke-width': .8}, gB); });
+  var bCool = E('g', {opacity: 0}, gB);
+  [289, 311, 333].forEach(function(x0){ E('path', {d: cellSec(x0), fill: 'var(--cell-cool)'}, bCool); });
+  E('path', {d: 'M285,141.2 L355,141.2', fill: 'none', stroke: 'var(--wax-edge)', 'stroke-width': .9}, gB);
+  var bNeighbour = E('g', {}, gB);
+  [298, 342].forEach(function(x){
+    E('ellipse', {cx: x, cy: 140.3, rx: 9.6, ry: 2.4, fill: 'var(--lid)', stroke: 'var(--lid-edge)', 'stroke-width': .5}, bNeighbour);
+    E('path', {d: 'M' + (x - 4.5) + ',139 L' + (x - 4.5) + ',110 M' + (x + 4.5) + ',139 L' + (x + 4.5) + ',110', fill: 'none',
+               stroke: 'var(--grub-edge)', 'stroke-width': .5, 'stroke-opacity': .35}, bNeighbour);
+  });
+  var bJelly = E('ellipse', {cx: 320, cy: 101, rx: 6.5, ry: 2.2, fill: 'var(--jelly)', stroke: 'var(--grub-edge)', 'stroke-width': .4, opacity: 0}, gB);
+  var bEgg = E('ellipse', {cx: 320, cy: 99.5, rx: 1.6, ry: 3.2, fill: 'var(--grub)', stroke: 'var(--grub-edge)', 'stroke-width': .55}, gB);
+  var bLarva = E('g', {}, gB); grub(bLarva, 320, 107, 5.6, 4.6, 120, 420);
+  function makePupa(parent){
+    var g = E('g', {}, parent);
+    E('ellipse', {cx: -9.5, cy: .5, rx: 10, ry: 5.8, fill: 'var(--grub)', stroke: 'var(--grub-edge)', 'stroke-width': .6}, g);
+    var seg = ''; [-4.5, -8.5, -12.5, -16].forEach(function(sx){ seg += 'M' + sx + ',-4.6 q-1.6,5 0,10.2'; });
+    E('path', {d: seg, fill: 'none', stroke: 'var(--grub-edge)', 'stroke-width': .45, 'stroke-opacity': .75}, g);
+    E('ellipse', {cx: 1.6, cy: -.2, rx: 5, ry: 5, fill: 'var(--grub)', stroke: 'var(--grub-edge)', 'stroke-width': .6}, g);
+    E('ellipse', {cx: -1.5, cy: -3.4, rx: 4.2, ry: 1.7, fill: 'var(--grub)', stroke: 'var(--grub-edge)', 'stroke-width': .45}, g);
+    E('ellipse', {cx: 8.6, cy: .6, rx: 3.8, ry: 4.3, fill: 'var(--grub)', stroke: 'var(--grub-edge)', 'stroke-width': .6}, g);
+    var eP = E('ellipse', {cx: 8.6, cy: -.3, rx: 1.7, ry: 2.8, fill: 'var(--eye-pink)', opacity: 0}, g);
+    var eD = E('ellipse', {cx: 8.6, cy: -.3, rx: 1.7, ry: 2.8, fill: 'var(--eye)', opacity: 0}, g);
+    E('path', {d: 'M-.5,4.2 Q4.5,6.6 9.6,4.6 M.8,5 Q4.2,8 8.2,6.8 M10.6,-2.4 Q12.6,1.6 11,5.4', fill: 'none',
+               stroke: 'var(--grub-edge)', 'stroke-width': .5}, g);
+    return {g: g, eP: eP, eD: eD};
+  }
+  var pupa = makePupa(gB);
+  A(pupa.g, 'transform', 'translate(320,121) rotate(90) scale(.95)');
+
+  /* ---------- bees ---------- */
+  function makeBee(parent, o){
+    o = o || {};
+    var g = E('g', {}, parent), q = !!o.queen;
+    var aCx = q ? -14 : -11, aRx = q ? 14.5 : 10.5, aRy = q ? 6.2 : 7, aRot = q ? 3 : 8;
+    E('path', {d: 'M-2.2,4 L-5.2,8.8 L-7.6,11.4 M.8,4.6 L1.1,10 L0,12.6 M3.4,3.8 L6.4,8.6 L9,10.4', fill: 'none',
+               stroke: 'var(--bee-dark)', 'stroke-width': 1.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, g);
+    var ab = E('g', {transform: 'rotate(' + aRot + ' ' + aCx + ' 1.5)'}, g);
+    E('ellipse', {cx: aCx, cy: 1.5, rx: aRx, ry: aRy, fill: 'var(--honey)'}, ab);
+    var cid = uid + 'b' + (nClip++);
+    var cp = E('clipPath', {id: cid}, defs); E('ellipse', {cx: aCx, cy: 1.5, rx: aRx, ry: aRy}, cp);
+    var sg = E('g', {'clip-path': 'url(#' + cid + ')'}, ab);
+    for (var i = 0; i < 3; i++){ var sx = aCx + aRx * (0.42 - i * 0.4);
+      E('path', {d: 'M' + f(sx) + ',-7 q-2.2,8.5 0,17', fill: 'none', stroke: 'var(--bee-dark)', 'stroke-width': q ? 2.8 : 2.5}, sg); }
+    E('ellipse', {cx: aCx - aRx + 1.2, cy: 1.8, rx: 3.4, ry: 7, fill: 'var(--bee-dark)'}, sg);
+    E('ellipse', {cx: aCx + 1.5, cy: -2.7, rx: aRx * .5, ry: 1.3, fill: 'var(--paper)', 'fill-opacity': .4}, sg);
+    E('ellipse', {cx: aCx, cy: 1.5, rx: aRx, ry: aRy, fill: 'none', stroke: 'var(--bee-line)', 'stroke-width': .7}, ab);
+    E('path', {d: 'M' + f(aCx - aRx + .6) + ',2.4 l-2.6,.9 l2.4,1z', fill: 'var(--bee-dark)'}, ab);
+    E('ellipse', {cx: 1, cy: -.6, rx: 6, ry: 5.4, fill: 'var(--thorax)', stroke: 'var(--fuzz)', 'stroke-width': 1.7,
+                  'stroke-dasharray': '0.4 1.1', 'stroke-linecap': 'round'}, g);
+    E('ellipse', {cx: 1, cy: -.6, rx: 5.1, ry: 4.6, fill: 'none', stroke: 'var(--bee-line)', 'stroke-width': .5, 'stroke-opacity': .6}, g);
+    E('ellipse', {cx: 8.8, cy: .9, rx: 3.8, ry: 4.4, fill: 'var(--bee-dark)'}, g);
+    E('ellipse', {cx: 8.7, cy: -.1, rx: 1.7, ry: 2.9, fill: 'var(--eye)', stroke: 'var(--fuzz)', 'stroke-width': .3, 'stroke-opacity': .6}, g);
+    E('circle', {cx: 8.2, cy: -1.3, r: .6, fill: 'var(--paper)', 'fill-opacity': .85}, g);
+    var ant = E('g', {}, g);
+    E('path', {d: 'M10.2,-2.6 Q11.4,-7 13.2,-8.6 L16.2,-7.8', fill: 'none', stroke: 'var(--bee-dark)', 'stroke-width': .9,
+               'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, ant);
+    E('path', {d: 'M9.4,-3.2 Q9.6,-7.8 11.2,-9.6 L13.8,-10.2', fill: 'none', stroke: 'var(--bee-dark)', 'stroke-width': .8,
+               'stroke-opacity': .6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, ant);
+    var wg = E('g', {}, g);
+    E('ellipse', {cx: -7.5, cy: -7, rx: q ? 8.6 : 10, ry: 3.3, transform: 'rotate(-14 -7.5 -7)', fill: 'var(--wing)', 'fill-opacity': .62,
+                  stroke: 'var(--bee-line)', 'stroke-width': .55, 'stroke-opacity': .75}, wg);
+    E('path', {d: 'M-.5,-5.6 Q-7,-8.2 -14.5,-9.2 M-4,-6.4 L-8,-4.6', fill: 'none', stroke: 'var(--bee-line)', 'stroke-width': .4,
+               'stroke-opacity': .45}, wg);
+    E('ellipse', {cx: -5.6, cy: -3.6, rx: 6.4, ry: 2.3, transform: 'rotate(-5 -5.6 -3.6)', fill: 'var(--wing)', 'fill-opacity': .5,
+                  stroke: 'var(--bee-line)', 'stroke-width': .45, 'stroke-opacity': .6}, wg);
+    return {g: g, wg: wg, ant: ant};
+  }
+  function beeTf(b){ return 'translate(' + f(b.x) + ',' + f(b.y) + ') rotate(' + f(b.r) + ') scale(' + f(b.sc * b.fl) + ',' + f(b.sc) + ')'; }
+  function mapPt(b, lx, ly){ var X = lx * b.sc * b.fl, Y = ly * b.sc, a = b.r * Math.PI / 180;
+    return {x: b.x + X * Math.cos(a) - Y * Math.sin(a), y: b.y + X * Math.sin(a) + Y * Math.cos(a)}; }
+
+  /* adult emerging inside the cut-away cell */
+  var bAdult = makeBee(gB); A(bAdult.g, 'opacity', 0);
+  var bLid = E('ellipse', {cx: 320, cy: 140.3, rx: 9.6, ry: 2.5, fill: 'var(--lid)', stroke: 'var(--lid-edge)', 'stroke-width': .6}, gB);
+  var bLidRim = E('ellipse', {cx: 320, cy: 140.3, rx: 10.4, ry: 3.1, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6, opacity: 0}, gB);
+  var bCrumbs = E('g', {opacity: 0}, gB);
+  [[-6, 3], [4, 5], [9, 2]].forEach(function(q){ E('path', {d: hex(320 + q[0], 141 + q[1], 1.1), fill: 'var(--lid)', stroke: 'var(--lid-edge)', 'stroke-width': .3}, bCrumbs); });
+  var mEggs = [[312.6, 119], [312.6, 125], [327.6, 121]].map(function(q){
+    return E('ellipse', {cx: q[0], cy: q[1], rx: .95, ry: 1.4, fill: 'var(--grub)', stroke: 'var(--mite-dark)', 'stroke-width': .35, opacity: 0}, gB); });
+  E('circle', {cx: BC.x, cy: BC.y, r: BR, fill: 'none', stroke: 'var(--rule-2)', 'stroke-width': 1.2}, gBubble);
+
+  /* ring bees */
+  var queen = makeBee(gRingBees, {queen: true});
+  var queenS = {x: 106, y: 141, r: -90, sc: .95, fl: 1};
+  var hive = makeBee(gRingBees); var hiveS = {x: 536, y: 131, r: -4, sc: .92, fl: 1};
+  var forager = makeBee(gRingBees); var foragerS = {x: 504, y: 203, r: -8, sc: .9, fl: 1};
+  var deadG = E('g', {opacity: .62}, gRingBees);
+  var dead = makeBee(deadG);
+  A(dead.g, 'transform', 'translate(283,221) rotate(6) scale(.9,-.9)');
+
+  /* cluster */
+  var CL = [
+    {key: 'E1', s: {x: 292, y: 170, r: 10, sc: .8, fl: -1}, w: {x: 301, y: 173, r: 8, sc: .8, fl: -1}, ph: .6, extra: true},
+    {key: 'E2', s: {x: 348, y: 170, r: -10, sc: .8, fl: 1}, w: {x: 339, y: 173, r: -8, sc: .8, fl: 1}, ph: 2.4, extra: true},
+    {key: 'B', s: {x: 320, y: 181, r: 6, sc: .9, fl: -1}, w: {x: 320, y: 183, r: 2, sc: .9, fl: -1}, ph: 1.7},
+    {key: 'A', s: {x: 294, y: 193, r: -8, sc: .9, fl: 1}, w: {x: 303, y: 191, r: -4, sc: .9, fl: 1}, ph: 0},
+    {key: 'C', s: {x: 347, y: 193, r: 8, sc: .9, fl: -1}, w: {x: 337, y: 191, r: 4, sc: .9, fl: -1}, ph: 3.1}
+  ];
+  var CB = {};
+  CL.forEach(function(c){ c.bee = makeBee(gCluster); c.cur = {x: c.s.x, y: c.s.y, r: c.s.r, sc: c.s.sc, fl: c.s.fl}; CB[c.key] = c; });
+
+  /* inner mite loop guides */
+  var OPEN_IN = {x: 317, y: 143}, OPEN_OUT = {x: 322, y: 143}, M_IN = {x: 314.5, y: 108},
+      D_BORN = {x: 327.4, y: 121}, D_IN = {x: 327, y: 116};
+  var IN1 = {x: 272, y: 176}, IN2 = {x: 284, y: 146}, OUT1 = {x: 352, y: 146}, OUT2 = {x: 372, y: 170};
+  var aMite0 = mapPt(CB.A.s, -12, -4.6), cMite0 = mapPt(CB.C.s, -12, -4.6);
+  var laneStyle = {fill: 'none', stroke: 'var(--mite)', 'stroke-width': 1.1, 'stroke-dasharray': '0.1 3.4', 'stroke-linecap': 'round'};
+  function bzD(a, b, c, d){ return 'M' + f(a.x) + ',' + f(a.y) + 'C' + f(b.x) + ',' + f(b.y) + ' ' + f(c.x) + ',' + f(c.y) + ' ' + f(d.x) + ',' + f(d.y); }
+  var lanePaths = [[aMite0, IN1, IN2, OPEN_IN], [OPEN_OUT, OUT1, OUT2, cMite0]];
+  lanePaths.forEach(function(L4){
+    var st = {}; for (var k in laneStyle) st[k] = laneStyle[k]; st.d = bzD(L4[0], L4[1], L4[2], L4[3]);
+    E('path', st, gLanes);
+    var a = bz(L4[0], L4[1], L4[2], L4[3], .5), b = bz(L4[0], L4[1], L4[2], L4[3], .53);
+    var deg = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    E('path', {d: 'M-2.6,-2.8 L1.2,0 L-2.6,2.8', fill: 'none', stroke: 'var(--mite)', 'stroke-width': 1.2, 'stroke-linecap': 'round',
+               'stroke-linejoin': 'round', transform: 'translate(' + f(a.x) + ',' + f(a.y) + ') rotate(' + f(deg) + ')'}, gLanes);
+  });
+
+  /* dose wave (masked: it never enters the cut-away cell) */
+  var mId = uid + 'm';
+  var mk = E('mask', {id: mId, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 640, height: 260}, defs);
+  E('rect', {x: 0, y: 0, width: 640, height: 260, fill: '#fff'}, mk);
+  E('circle', {cx: BC.x, cy: BC.y, r: BR + 1.5, fill: '#000'}, mk);
+  A(gWave, 'mask', 'url(#' + mId + ')');
+  var WC = {x: 320, y: 188};
+  var waves = [0, 1].map(function(i){ return E('circle', {cx: WC.x, cy: WC.y, r: 1, fill: 'none', stroke: 'var(--accent)',
+    'stroke-width': i ? 1 : 1.6, opacity: 0}, gWave); });
+
+  /* mites */
+  function makeMite(parent){
+    var g = E('g', {}, parent);
+    var halo = E('circle', {r: 6.6, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.3, opacity: 0}, g);
+    var body = E('g', {}, g);
+    var d = '';
+    [1, -1].forEach(function(s){ [-12, -34, -58, -80].forEach(function(a){
+      var t = a * Math.PI / 180, bx = s * 3 * Math.cos(t), by = 2.1 * Math.sin(t);
+      var t2 = (a - 18) * Math.PI / 180, ex = bx + s * 2.5 * Math.cos(t2), ey = by + 2.5 * Math.sin(t2);
+      d += 'M' + f(bx) + ',' + f(by) + 'L' + f(ex) + ',' + f(ey); }); });
+    E('path', {d: d, fill: 'none', stroke: 'var(--mite-dark)', 'stroke-width': .85, 'stroke-linecap': 'round'}, body);
+    E('ellipse', {rx: 3.3, ry: 2.35, fill: 'var(--mite)', stroke: 'var(--mite-dark)', 'stroke-width': .5}, body);
+    E('ellipse', {cx: 0, cy: -.55, rx: 2.1, ry: 1.05, fill: 'var(--mite-soft)', 'fill-opacity': .5}, body);
+    var pale = E('ellipse', {rx: 3.4, ry: 2.45, fill: 'var(--mite-soft)', opacity: 0}, body);
+    return {g: g, body: body, halo: halo, pale: pale};
+  }
+  var mM = makeMite(gMites), mR = makeMite(gMites), mD = makeMite(gMites);
+
+  /* cursor */
+  var halo = E('circle', {r: 8, fill: 'none', stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-opacity': .45}, gCursor);
+  var bead = E('circle', {r: 3.3, fill: 'var(--ink-2)', stroke: 'var(--paper)', 'stroke-width': 1.2}, gCursor);
+
+  /* ---------- labels ---------- */
+  var LH = 14;
+  function measure(t){ try { return t.getComputedTextLength(); } catch (e){ return 0; } }
+  function splitBest(t, txt){
+    var cands = [], i;
+    if (/\s/.test(txt.trim())){ var ws = txt.trim().split(/\s+/);
+      for (i = 1; i < ws.length; i++) cands.push([ws.slice(0, i).join(' '), ws.slice(i).join(' ')]); }
+    else { var ch = Array.from(txt); for (i = 1; i < ch.length; i++) cands.push([ch.slice(0, i).join(''), ch.slice(i).join('')]); }
+    var best = null, bs = 1e9;
+    cands.forEach(function(c){ t.textContent = c[0]; var a = measure(t); t.textContent = c[1]; var b = measure(t);
+      var s = Math.max(a, b) - (/[，,：:、；;]$/.test(c[0]) ? 8 : 0); if (s < bs){ bs = s; best = c; } });
+    return best || [txt];
+  }
+  function label(txt, x, y, anchor, style, maxW, vmid){
+    var t = E('text', {x: f(x), y: f(y), 'text-anchor': anchor}, gLabels);
+    t.style.fontSize = '12px'; t.style.fill = 'var(--ink)'; t.style.fontWeight = '600';
+    for (var k in (style || {})) t.style[k] = style[k];
+    t.textContent = txt;
+    if (maxW && measure(t) > maxW){
+      var lines = splitBest(t, txt);
+      t.textContent = '';
+      if (vmid) A(t, 'y', f(y - LH / 2));
+      lines.forEach(function(ln, i){ var s = E('tspan', {x: f(x), dy: i ? LH : 0}, t); s.textContent = ln; });
+    }
+    return t;
+  }
+  var stMite = {fill: 'var(--mite-ink)', fontWeight: '500'};
+  var lb = {
+    queen:   label(L('queen'), 88, 146, 'end', null, 80, true),
+    egg:     label(L('egg'), cEgg.x - 12, cEgg.y - 15, 'end'),
+    larva:   label(L('larva'), cLarva.x, cLarva.y - 20, 'middle'),
+    capped:  label(L('capped'), cCap.x, 20, 'middle'),
+    cappedS: label(L('cappedSub'), cCap.x, 35, 'middle', {fill: 'var(--muted)', fontWeight: '400'}),
+    pupa:    label(L('pupa'), 354, 114, 'start', null, 80, true),
+    hive:    label(L('hive'), 556, 136, 'start', null, 80, true),
+    forager: label(L('forager'), 532, 204, 'start', null, 100, true),
+    dies:    label(L('dies'), 283, 252, 'middle', {fontWeight: '500', fill: 'var(--muted)'}),
+    mites:   label(L('mites'), 268, 193, 'end', stMite, 92, true),
+    slip:    label(L('slip'), 268, 152, 'end', stMite, 118, true),
+    out:     label(L('out'), 372, 152, 'start', stMite, 128, true),
+    dose:    label(L('dose'), 374, 186, 'start', {fill: 'var(--accent)', fontWeight: '600'}, 104, true),
+    harm:    label(L('harm'), 604, 252, 'end', {fill: 'var(--mite-ink)', fontWeight: '500'}, 236, true),
+    winter:  label(L('winter'), 320, 157, 'middle', {fill: 'var(--ink-2)', fontWeight: '600'}, 270, true)
+  };
+  A(lb.winter, 'opacity', 0);
+  var stageLabels = [[lb.queen, 0, true], [lb.egg, 1, true], [lb.larva, 2, true], [lb.capped, 3, true], [lb.cappedS, 3, true],
+                     [lb.hive, 5, false], [lb.forager, 6, false], [lb.dies, 7, false]];
+
+  /* ---------- update ---------- */
+  var w = null, lastT = null, lastTarget = null;
+  function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  function update(p, brood){
+    p = +p || 0; p = ((p % 1) + 1) % 1;
+    var t = now(), target = brood === false ? 1 : 0;
+    if (w === null || lastT === null || t - lastT > 500) w = target;
+    else { var kk = 1 - Math.exp(-(t - lastT) / 380); w += (target - w) * kk; if (Math.abs(w - target) < .002) w = target; }
+    lastT = t;
+    if (target !== lastTarget){ descEl.textContent = target ? descWinter : descSummer; lastTarget = target; }
+    var S = 1 - w;
+
+    /* season tint */
+    A(plateCool, 'opacity', f(w * .6));
+    A(gCool, 'opacity', f(w * .72));
+    A(bCool, 'opacity', f(w * .72));
+    A(gBroodBg, 'opacity', f(S));
+    A(gStage, 'opacity', f(S));
+    A(bNeighbour, 'opacity', f(S));
+    var sOut = 1 - sm(0, .5, w), wIn = sm(.5, 1, w);
+    A(gLanes, 'opacity', f(.85 * sOut));
+
+    /* cursor along the life ring */
+    var fv = cursorF(p), cp = ringPt(fv), acts = [], amax = 0;
+    for (var a = 0; a < 8; a++){ var d = Math.abs(fv - a); d = Math.min(d, NP - d); acts[a] = clamp(1 - d / .7); amax = Math.max(amax, acts[a]); }
+    A(bead, 'cx', f(cp.x)); A(bead, 'cy', f(cp.y)); A(halo, 'cx', f(cp.x)); A(halo, 'cy', f(cp.y));
+    A(halo, 'r', f(5 + 11 * ease(amax)));
+    A(gCursor, 'opacity', f(S));
+    stageLabels.forEach(function(s){ var o = .5 + .5 * acts[s[1]]; if (s[2]) o *= (1 - .62 * w); A(s[0], 'opacity', f(o)); });
+    A(lb.slip, 'opacity', f(sOut)); A(lb.out, 'opacity', f(sOut)); A(lb.winter, 'opacity', f(wIn));
+
+    /* comb stage cells: small life */
+    var br = 1 + .05 * Math.sin(t / 520);
+    A(larvaStage, 'transform', 'translate(' + f(cLarva.x) + ',' + f(cLarva.y) + ') scale(' + f(br) + ') translate(' + f(-cLarva.x) + ',' + f(-cLarva.y) + ')');
+    var ea = acts[4], push = ease(ea);
+    A(emHead, 'transform', 'translate(' + f(cEm.x) + ',' + f(cEm.y + .6 - 1.4 * push) + ') scale(' + f(.86 + .16 * push) + ')');
+    A(emAnt, 'transform', 'rotate(' + f(6 * Math.sin(t / 260) * (.3 + ea)) + ' 0 -3)');
+
+    /* cut-away cell timeline */
+    var eggOp = Math.max(1 - sm(.08, .11, p), sm(.93, .99, p));
+    A(bEgg, 'opacity', f(eggOp * S));
+    A(bJelly, 'opacity', f(.95 * sm(.10, .14, p) * (1 - sm(.27, .31, p)) * S));
+    var lOp = sm(.09, .12, p) * (1 - sm(.32, .38, p)), lSc = .35 + .65 * sm(.10, .27, p);
+    A(bLarva, 'opacity', f(lOp * S));
+    A(bLarva, 'transform', 'translate(320,107) scale(' + f(lSc * (1 + .03 * Math.sin(t / 480))) + ') translate(-320,-107)');
+    var lidS = sm(.285, .32, p), lidO = 1 - sm(.55, .585, p);
+    A(bLid, 'transform', 'translate(320,140.3) scale(' + f(Math.max(lidS, .001)) + ',1) translate(-320,-140.3)');
+    A(bLid, 'opacity', f(lidS > .01 ? lidO * S : 0));
+    A(bCrumbs, 'opacity', f(bump(.55, .585, .66, p) * S));
+    A(pupa.g, 'opacity', f(sm(.33, .39, p) * (1 - sm(.50, .56, p)) * S));
+    A(pupa.eP, 'opacity', f(sm(.40, .45, p))); A(pupa.eD, 'opacity', f(sm(.45, .50, p)));
+    var adOp = sm(.50, .56, p) * (1 - sm(.64, .67, p)), adY = 120 + 46 * ease((p - .575) / .09);
+    A(bAdult.g, 'opacity', f(adOp * S));
+    A(bAdult.g, 'transform', 'translate(320,' + f(adY) + ') rotate(90) scale(.85)');
+    A(bAdult.ant, 'transform', 'rotate(' + f(5 * Math.sin(t / 200)) + ' 10 -3)');
+    A(mEggs[0], 'opacity', f(sm(.36, .38, p) * (1 - sm(.50, .55, p)) * S));
+    A(mEggs[1], 'opacity', f(sm(.39, .41, p) * (1 - sm(.50, .55, p)) * S));
+    A(mEggs[2], 'opacity', f(sm(.42, .44, p) * (1 - sm(.445, .47, p)) * S));
+    var pv = sm(.33, .39, p) * (1 - sm(.58, .64, p));
+    A(lb.pupa, 'opacity', f((.3 + .7 * pv) * (1 - .62 * w)));
+
+    /* ring bees */
+    var qa = acts[0];
+    var qS = {x: queenS.x + 2.5 * qa * Math.sin(t / 300) * .4, y: queenS.y - 3 * ease(qa), r: queenS.r + 3 * Math.sin(t / 900), sc: queenS.sc, fl: 1};
+    A(queen.g, 'transform', beeTf(qS));
+    A(queen.g, 'opacity', f(1 - .3 * w));
+    A(queen.ant, 'transform', 'rotate(' + f(5 * Math.sin(t / 640)) + ' 10 -3)');
+    var ha = acts[5];
+    A(hive.g, 'transform', beeTf({x: hiveS.x + 1.6 * Math.sin(t / 700) * (1 + ha), y: hiveS.y + .8 * Math.sin(t / 350) * (1 + ha), r: hiveS.r, sc: hiveS.sc, fl: 1}));
+    A(hive.ant, 'transform', 'rotate(' + f(6 * Math.sin(t / 410)) + ' 10 -3)');
+    var fa = acts[6], fly = S;
+    var fx = foragerS.x + fly * ((4 + 7 * fa) * Math.sin(t / 900)), fy = foragerS.y + fly * ((2.5 + 3 * fa) * Math.sin(t / 450));
+    A(forager.g, 'transform', beeTf({x: fx, y: fy, r: foragerS.r + 5 * fly * Math.sin(t / 900 + 1), sc: foragerS.sc, fl: 1}));
+    A(forager.g, 'opacity', f(1 - .6 * w));
+    var flap = fly > .05 ? (.3 + .7 * Math.abs(Math.sin(t / 34))) : 1;
+    A(forager.wg, 'transform', 'translate(0,-4) scale(1,' + f(lerp(1, flap, fly)) + ') translate(0,4)');
+    A(deadG, 'opacity', f(.5 + .25 * acts[7]));
+
+    /* cluster bees */
+    CL.forEach(function(c){
+      var b = c.cur;
+      b.x = lerp(c.s.x, c.w.x, w) + .5 * Math.sin(t / 900 + c.ph);
+      b.y = lerp(c.s.y, c.w.y, w) + .5 * Math.sin(t / 650 + c.ph * 1.3);
+      b.r = lerp(c.s.r, c.w.r, w); b.sc = c.s.sc; b.fl = c.s.fl;
+      A(c.bee.g, 'transform', beeTf(b));
+      A(c.bee.ant, 'transform', 'rotate(' + f(7 * Math.sin(t / 380 + c.ph)) + ' 10 -3)');
+      A(c.bee.wg, 'transform', 'rotate(' + f(1.5 * Math.sin(t / 300 + c.ph)) + ' 0 -4)');
+      if (c.extra) A(c.bee.g, 'opacity', f(w));
+    });
+    function onBee(c){ var q = mapPt(c.cur, -12, -4.6); q.rot = c.cur.r + (c.cur.fl > 0 ? 90 : -90); return q; }
+    var onA = onBee(CB.A), onC = onBee(CB.C);
+
+    /* dose wave */
+    var e1 = clamp((p - .42) / .1), e2 = clamp((p - .44) / .1);
+    A(waves[0], 'r', f(6 + 58 * e1)); A(waves[0], 'opacity', f(e1 > 0 && e1 < 1 ? .8 * (1 - e1) : 0));
+    A(waves[1], 'r', f(6 + 58 * e2)); A(waves[1], 'opacity', f(e2 > 0 && e2 < 1 ? .55 * (1 - e2) : 0));
+    A(bLidRim, 'opacity', f(bump(.48, .495, .545, p) * S * (lidS > .5 ? lidO : 0)));
+    function arrival(q){ return .42 + .1 * clamp((Math.hypot(q.x - WC.x, q.y - WC.y) - 6) / 58); }
+
+    /* mother mite: summer path */
+    function mSummer(pp){
+      if (pp < .18) return onA;
+      if (pp < .25) return bz(onA, IN1, IN2, OPEN_IN, ease((pp - .18) / .07));
+      if (pp < .29) return lp(OPEN_IN, M_IN, ease((pp - .25) / .04));
+      if (pp < .60){ var wig = (pp > .36 && pp < .44) ? .5 * Math.sin(t / 120) : 0; return {x: M_IN.x + wig, y: M_IN.y}; }
+      if (pp < .635) return lp(M_IN, OPEN_OUT, ease((pp - .6) / .035));
+      if (pp < .71) return bz(OPEN_OUT, OUT1, OUT2, onC, ease((pp - .635) / .075));
+      if (pp < .80) return qb(onC, {x: 322, y: 166}, onA, ease((pp - .71) / .09));
+      return onA;
+    }
+    function moving(pp){ return (pp >= .18 && pp < .29) || (pp >= .60 && pp < .80); }
+    var ms = mSummer(p), mrot;
+    if (moving(p)){ var m2 = mSummer(Math.min(p + .004, .9999)); mrot = Math.atan2(m2.y - ms.y, m2.x - ms.x) * 180 / Math.PI + 90; }
+    else mrot = (p < .18 || p >= .80) ? onA.rot : -15;
+    var mx = lerp(ms.x, onA.x, w), my = lerp(ms.y, onA.y, w), mr = lerp(mrot, onA.rot, w);
+    var arrM = arrival(onA);
+    var dMw = sm(arrM + .01, arrM + .09, p) * (1 - sm(.86, .97, p)), dM = w * dMw;
+    var hM = w * bump(arrM - .006, arrM + .008, arrM + .05, p);
+    setMite(mM, mx, my, mr, 1, dM, 1 - .85 * dM, hM, 0);
+
+    /* rider on bee C: killed by the dose (comes back as next loop's daughter) */
+    var arrR = arrival(onC);
+    var dRs = sm(arrR + .01, arrR + .09, p), opRs = (p < .6) ? 1 - sm(arrR + .03, arrR + .12, p) : 0;
+    var dRw = sm(arrR + .01, arrR + .09, p) * (1 - sm(.86, .97, p)), opRw = 1 - .85 * dRw;
+    var hR = bump(arrR - .006, arrR + .008, arrR + .05, p);
+    setMite(mR, onC.x, onC.y, onC.rot, 1, lerp(dRs, dRw, w), lerp(opRs, opRw, w), hR, 0);
+
+    /* daughter: born in the sealed cell, leaves with the new bee */
+    var dp, dsc = 1, dpale = 0, dop = 1, drot = -10;
+    if (p < .44){ dp = D_BORN; dop = 0; }
+    else if (p < .52){ var g1 = (p - .44) / .08; dp = D_BORN; dsc = .5 + .5 * ease(g1); dpale = 1 - ease(g1); dop = sm(.44, .46, p); }
+    else if (p < .56) dp = lp(D_BORN, D_IN, ease((p - .52) / .04));
+    else if (p < .61) dp = D_IN;
+    else if (p < .655) dp = lp(D_IN, OPEN_OUT, ease((p - .61) / .045));
+    else if (p < .74) dp = bz(OPEN_OUT, OUT1, OUT2, onC, ease((p - .655) / .085));
+    else { dp = onC; drot = onC.rot; }
+    if (p >= .61 && p < .74){ var dq = p + .004, d2;
+      if (dq < .655) d2 = lp(D_IN, OPEN_OUT, ease((dq - .61) / .045)); else d2 = bz(OPEN_OUT, OUT1, OUT2, onC, ease((dq - .655) / .085));
+      drot = Math.atan2(d2.y - dp.y, d2.x - dp.x) * 180 / Math.PI + 90; }
+    setMite(mD, dp.x, dp.y, drot, dsc, 0, dop * S, 0, dpale);
+  }
+  function setMite(m, x, y, rot, sc, dead, op, hl, pale){
+    A(m.g, 'transform', 'translate(' + f(x) + ',' + f(y + 5 * dead) + ')');
+    A(m.body, 'transform', 'rotate(' + f(rot + 150 * dead) + ') scale(' + f(sc) + ')');
+    A(m.g, 'opacity', f(clamp(op)));
+    A(m.halo, 'opacity', f(clamp(hl)));
+    A(m.pale, 'opacity', f(clamp(Math.max(pale, dead * .8))));
+  }
+
+  update(0, true);
+  return { update: update };
+}
+</script>
+
+<script>
+(function(){
+  var LABELS = {
+    en: {egg:'Egg', larva:'Larva', capped:'Capped cell', cappedSub:'day 9 to 21', pupa:'Pupa', hive:'Hive bee',
+         forager:'Forager', dies:'dies', queen:'Queen lays', mites:'Mites on bees', slip:'slips in before capping',
+         out:'1 in, about 1.4 out', dose:'a dose only reaches these', harm:'more mites, foragers die sooner',
+         winter:'Winter: no brood, every mite is on a bee'},
+    zh: {egg:'卵', larva:'幼虫', capped:'封盖巢房', cappedSub:'第 9–21 天', pupa:'蛹', hive:'内勤蜂', forager:'采集蜂',
+         dies:'死亡', queen:'蜂王产卵', mites:'蜂身上的螨', slip:'封盖前钻进去', out:'进 1 只，出约 1.4 只',
+         dose:'药只打得到这里', harm:'螨越多，采集蜂死得越快', winter:'冬天：没有幼虫，螨全在蜂身上'}
+  };
+  var UI = { en: {summer:'Brood season', winter:'Winter', lang:'中文', speed:'Speed'},
+             zh: {summer:'育幼季', winter:'冬季', lang:'English', speed:'倍速'} };
+  var svg = document.getElementById('life');
+  var btnSeason = document.getElementById('btnSeason'), btnLang = document.getElementById('btnLang');
+  var speedBtns = Array.prototype.slice.call(document.querySelectorAll('[data-speed]'));
+  var lang = 'en', brood = true, speed = 1, p = 0, last = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var scene = createLifeScene(svg, LABELS[lang]);
+
+  function syncUI(){
+    btnSeason.textContent = brood ? UI[lang].winter : UI[lang].summer;
+    btnLang.textContent = UI[lang].lang;
+    document.getElementById('speedLbl').textContent = UI[lang].speed;
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    speedBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.speed === speed)); });
+  }
+  function drawStatic(){ scene.update(0.5, brood); }
+  function frame(ts){
+    if (last !== null) p = (p + Math.min(ts - last, 100) / 10000 * speed) % 1;
+    last = ts;
+    scene.update(p, brood);
+    requestAnimationFrame(frame);
+  }
+  btnSeason.addEventListener('click', function(){ brood = !brood; syncUI(); if (reduce) drawStatic(); });
+  btnLang.addEventListener('click', function(){
+    lang = lang === 'en' ? 'zh' : 'en'; syncUI();
+    scene = createLifeScene(svg, LABELS[lang]);
+    if (reduce) drawStatic(); else scene.update(p, brood);
+  });
+  speedBtns.forEach(function(b){ b.addEventListener('click', function(){ speed = +b.dataset.speed; syncUI(); }); });
+  syncUI();
+  if (reduce) drawStatic(); else requestAnimationFrame(frame);
+  /* debugging hook: freeze at a phase, e.g. __lifeDemo.freeze(0.47) */
+  window.__lifeDemo = { freeze: function(v){ speed = 0; p = v; scene.update(p, brood); syncUI(); },
+                        get scene(){ return scene; } };
+})();
+</script>
+</body>
+</html>

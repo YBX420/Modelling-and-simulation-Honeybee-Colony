@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164mm" height="61.172mm" viewBox="0 0 1000 373" role="img" aria-labelledby="title desc">
+  <title id="title">Worker development and the Varroa reproductive cycle</title>
+  <desc id="desc">A worker develops through egg, larva and capped pupa before emerging as a hive worker and becoming a forager. Varroa enter just before capping and emerge with the adult bee and mated daughters. Numbered markers link these events to the mite cycle below.</desc>
+  <defs>
+    <style>
+      text { font-family: 'Arial', sans-serif; fill: #233747; }
+      .label { font-size: 21px; font-weight: 600; }
+      .note { font-size: 19px; fill: #52626e; }
+      .small { font-size: 18px; fill: #52626e; }
+      .outline { stroke: #675a43; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .flow { fill: none; stroke: #697681; stroke-width: 2.2; marker-end: url(#arrow); }
+      .miteflow { fill: none; stroke: #97553d; stroke-width: 2.5; marker-end: url(#mitearrow); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#697681"/></marker>
+    <marker id="mitearrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#97553d"/></marker>
+    <g id="cell"><path d="M-48-28 0-55 48-28 48 28 0 55-48 28Z" fill="#fffdf6" class="outline" stroke="#c2ab78"/></g>
+    <g id="bee" class="outline">
+      <path d="M-10-4C-72-60-47-86-11-49L12-9M-4 7C-52 65-83 31-38 9L1-2" fill="#e8f0f2" stroke="#91a9b5"/>
+      <ellipse cx="26" cy="4" rx="39" ry="24" fill="#d7ac57" transform="rotate(12 26 4)"/>
+      <path d="M15-17 7 25M32-15 23 28M48-8 41 27" stroke="#5c4b35" stroke-width="8"/>
+      <ellipse cx="-14" cy="-1" rx="20" ry="22" fill="#8f784e"/>
+      <circle cx="-42" cy="-4" r="15" fill="#5c4b35"/>
+      <path d="M-50-14-62-29M-40-18-42-33M-15 17-25 38-12 45M0 20 5 40 20 44M-26 12-44 28-43 41" fill="none"/>
+      <circle cx="-47" cy="-8" r="3" fill="#fff" stroke="none"/>
+    </g>
+    <g id="mite" fill="#a85f43" stroke="#74412e" stroke-width="1.8" stroke-linecap="round">
+      <path d="M-14-7-25-17M-19 0-30-3M-18 7-28 14M-10 11-17 23M14-7 25-17M19 0 30-3M18 7 28 14M10 11 17 23" fill="none"/>
+      <ellipse rx="21" ry="14"/><path d="M-7-11Q0-21 7-11"/>
+    </g>
+  </defs>
+  <rect width="1000" height="373" fill="white"/>
+  <text x="30" y="24" class="small" font-weight="600">WORKER DEVELOPMENT</text>
+  <path d="M30 39H555" stroke="#d1be92" stroke-width="3"/>
+  <text x="552" y="24" class="small" text-anchor="end">Brood · 21 days</text>
+  <path d="M605 39H970" stroke="#95b4c8" stroke-width="3"/>
+  <text x="970" y="24" class="small" text-anchor="end">Adult worker</text>
+  <rect x="30" y="48" width="525" height="156" rx="6" fill="#fbf8ef"/>
+  <rect x="605" y="48" width="365" height="156" rx="6" fill="#f0f5f8"/>
+  <path d="M164 104H226M354 104H416M544 104H616M726 104H806" class="flow"/>
+  <g transform="translate(100 104)"><use href="#cell"/><ellipse rx="6" ry="24" transform="rotate(18)" fill="#fff" class="outline"/></g>
+  <g transform="translate(290 104)"><use href="#cell"/><path d="M13-26C-33-39-35 32 6 29C27 28 33 8 19 0C9-6 1 1 2 10" fill="#eee1ba" class="outline"/><path d="M-13-20-8-9M-21-5-9 0M-20 13-7 11M-9 24-4 14" fill="none" stroke="#c9b381" stroke-width="2"/></g>
+  <g transform="translate(480 104)"><use href="#cell"/><path d="M-31-19 0-38 31-19 31 19 0 38-31 19Z" fill="#e9d4a5" stroke="#c2ab78" stroke-width="1.5"/><path d="M-10-22C10-29 22-9 8 4C26 27 9 32-1 21C-18 31-25 14-12 2C-24-9-23-18-10-22Z" fill="#fff9e9" stroke="#ac976d" stroke-width="2"/><path d="M-30-7 30-7M-30 9 30 9" stroke="#c2ab78" stroke-width="1" opacity=".6"/></g>
+  <use href="#bee" transform="translate(670 110) scale(-.74 .74)"/>
+  <use href="#bee" transform="translate(860 100) rotate(-15) scale(-.74 .74)"/>
+  <g text-anchor="middle">
+    <text x="100" y="177" class="label">Egg</text><text x="100" y="200" class="note">3 days</text>
+    <text x="290" y="177" class="label">Open larva</text><text x="290" y="200" class="note">6 days</text>
+    <text x="480" y="177" class="label">Capped pupa</text><text x="480" y="200" class="note">12 days</text>
+    <text x="670" y="177" class="label">Hive worker</text><text x="670" y="200" class="note">Works inside</text>
+    <text x="860" y="177" class="label">Forager</text><text x="860" y="200" class="note">Collects food</text>
+  </g>
+  <g fill="#97553d"><circle cx="385" cy="85" r="13"/><circle cx="580" cy="85" r="13"/></g>
+  <g font-size="18" font-weight="600" text-anchor="middle"><text x="385" y="91" fill="white" style="fill:white">1</text><text x="580" y="91" fill="white" style="fill:white">2</text></g>
+  <path d="M30 211H970" stroke="#e3e7e9"/>
+  <text x="30" y="231" class="small" font-weight="600">FEMALE VARROA</text>
+  <g transform="translate(215 256)"><use href="#mite"/><use href="#mite" transform="translate(40 15) scale(.48)"/><use href="#mite" transform="translate(-36 14) scale(.4)"/></g>
+  <g transform="translate(790 252)"><path d="M-52 14Q0-29 52 14" fill="#d9c091" stroke="#ac9163" stroke-width="2"/><use href="#mite" transform="translate(0 -4) scale(.8)"/></g>
+  <g text-anchor="middle">
+    <text x="215" y="299" class="label" style="fill:#875039">In capped brood</text>
+    <text x="215" y="324" class="note">Reproduces on the pupa</text>
+    <text x="790" y="299" class="label" style="fill:#875039">On adult bees</text>
+    <text x="790" y="324" class="note">Rides and feeds (phoretic)</text>
+  </g>
+  <path d="M651 256H355" class="miteflow"/>
+  <text x="503" y="234" class="note" text-anchor="middle" style="fill:#875039">1  Enters just before capping</text>
+  <path d="M355 294H651" class="miteflow"/>
+  <text x="503" y="322" class="note" text-anchor="middle" style="fill:#875039">2  Emerges with the new bee</text>
+  <text x="503" y="345" class="small" text-anchor="middle">Mother + mated daughters</text>
+  <text x="500" y="370" class="note" text-anchor="middle">Winter brood break: mites remain on adult bees; reproduction stops.</text>
+</svg>

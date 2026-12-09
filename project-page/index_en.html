@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When should you treat for Varroa?</title>
+<meta name="description" content="Pick two treatment dates and see how the honey bee colony fares in our model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..750&amp;display=swap" rel="stylesheet">
+<style>
+/* hallmark v2.0.0; genre: editorial; theme: garden (deal: manual, no Node); shape: playground (one looping wheel, controls, live result); signature: the year wheel looping with bees outside and mites inside the same ring; data: computed live by the project model, summary bars from the archived 256-scenario run */
+/* waive one-accent rule: bees in green ink, mites in clay, leaf green only for doses and focus */
+:root{
+  --paper:oklch(95.8% 0.024 90);--paper-2:oklch(92.6% 0.030 90);--paper-3:oklch(89% 0.034 90);
+  --ink:oklch(23% 0.050 152);--ink-2:oklch(33% 0.048 150);--muted:oklch(46% 0.034 142);
+  --rule:oklch(83% 0.024 112);--rule-2:oklch(68% 0.042 138);
+  --accent:oklch(46% 0.135 142);--accent-ink:oklch(97% 0.015 95);
+  --bee:oklch(36% 0.060 150);--bee-soft:oklch(80% 0.050 140);
+  --mite:oklch(54% 0.140 46);--mite-soft:oklch(82% 0.065 55);
+  --brood:oklch(88% 0.060 75);--danger:oklch(54% 0.180 28);--danger-soft:oklch(54% 0.180 28 / 0.10);
+  --font-body:"Geist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --font-display:var(--font-body);
+  --r:4px;--pill:999px;
+  --honey:oklch(76% 0.120 78);--thorax:oklch(50% 0.075 60);--fuzz:oklch(72% 0.085 76);--bee-dark:oklch(27% 0.030 62);--bee-line:oklch(31% 0.035 62);
+  --eye:oklch(33% 0.030 52);--eye-pink:oklch(72% 0.080 12);--wing:oklch(98.5% 0.006 210);--wax:var(--brood);--wax-edge:oklch(72% 0.072 68);
+  --cell-in:oklch(80.5% 0.072 70);--cell-deep:oklch(73% 0.078 64);--cell-cool:oklch(88% 0.016 235);--lid:oklch(75% 0.088 62);--lid-edge:oklch(60% 0.085 55);
+  --grub:oklch(98% 0.010 95);--grub-edge:oklch(68% 0.045 78);--jelly:oklch(96.5% 0.030 100);--mite-dark:oklch(37% 0.100 40);--mite-ink:oklch(45% 0.120 44);--winter:oklch(90% 0.020 232);}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink-2);font:400 16px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);font-weight:650;color:var(--ink);letter-spacing:-0.025em;text-wrap:balance;margin:0}
+p{margin:0 0 10px;text-wrap:pretty}
+button,select{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+header.top{padding:32px 0 8px}
+header.top .lang{float:right;font-size:14px;color:var(--muted)}
+header.top .lang a{color:var(--ink)}
+header.top h1{font-size:clamp(29px,3.5vw,45px);font-weight:700;line-height:1.16}
+header.top p{color:var(--ink-2);margin-top:8px;max-width:46em;font-size:17px}
+header.top .wrap{display:block}
+header.top .lang{float:right}
+
+.play{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:40px;align-items:start;padding:12px 0 28px}
+#wheel{width:100%;height:auto;display:block;touch-action:manipulation;cursor:crosshair}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:4px;justify-content:center}
+.key i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:0;border-radius:2px}
+
+.side h2{font-size:20px;margin:0 0 8px}
+.group{border-top:1px solid var(--rule-2);padding:12px 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.lab{font-size:14px;color:var(--muted);min-width:6.5em}
+.chip{min-height:36px;padding:0 14px;border-radius:var(--pill);border:1px solid var(--rule-2);background:transparent;color:var(--ink-2);font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip.rec[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+select{min-height:36px;border:1px solid var(--muted);border-radius:var(--r);background:var(--paper);color:var(--ink);padding:0 8px;font-size:14px}
+.pins{font-size:15px;color:var(--ink)}
+.pins b{font-weight:500;color:var(--accent)}
+.tip{font-size:13.5px;color:var(--muted);margin:2px 0 0}
+
+.key button{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid transparent;border-radius:var(--pill);background:transparent;color:var(--ink-2);font-size:13.5px;cursor:pointer}
+.key button:hover{border-color:var(--rule-2)}
+.key button[aria-pressed=true]{border-color:var(--ink);background:var(--paper-2);color:var(--ink)}
+.speed{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:6px;font-size:13px;color:var(--muted)}
+.speed span{margin-right:6px}
+.speed button{min-height:30px;min-width:40px;border:1px solid var(--rule-2);border-radius:var(--pill);background:transparent;color:var(--ink-2);font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
+.speed button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.explain{font-size:14.5px;color:var(--ink);text-align:center;max-width:34em;margin:6px auto 0;min-height:3.2em}
+#wheel [data-part]{transition:opacity 160ms ease-out}
+#wheel.focus [data-part]{opacity:.1}
+#wheel.focus [data-part].on{opacity:1}
+#wheel .note{pointer-events:none}
+.result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:10px}
+.result .a .up{color:var(--accent)}.result .a .dn{color:var(--danger)}.result .a .up,.result .a .dn{font-size:18px;margin-left:4px}
+.result div{min-width:0}
+.result .q{font-size:13.5px;color:var(--muted)}
+.result .a{font:650 23px/1.25 var(--font-display);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.result .a.bad{color:var(--danger)}
+.result .a.warn{color:oklch(50% 0.120 60)}
+.result .s{font-size:13.5px;color:var(--ink-2)}
+.story{font-size:15px;color:var(--ink);margin:10px 0 4px;min-height:3.4em}
+#race svg{width:100%;height:auto;display:block;overflow:visible}
+
+section.why{border-top:1px solid var(--rule-2);padding:22px 0 24px}
+.why .takeaway{max-width:70ch;margin-bottom:22px}
+
+
+
+.bars .r{display:grid;grid-template-columns:200px minmax(0,1fr) 170px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink)}
+.bars .r small{display:block;color:var(--muted);font-size:12.5px}
+.bars .bar{height:14px;background:var(--paper-3);position:relative;border-radius:2px;overflow:hidden}
+.bars .bar i{position:absolute;left:0;top:0;bottom:0}
+.bars .bar i.d{background:var(--mite-soft)}.bars .bar i.c{background:var(--ink)}
+.bars .v{text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.note{font-size:13.5px;color:var(--muted)}
+footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:13px;color:var(--muted)}
+
+@media (max-width:960px){
+  .play{grid-template-columns:minmax(0,1fr)}
+  .wheelbox{position:sticky;top:0;z-index:2;background:var(--paper);max-width:340px;margin:0 auto}
+
+  .bars .r{grid-template-columns:minmax(0,1fr) 150px}.bars .r .bar{grid-column:1/-1;grid-row:2}
+}
+</style>
+<link rel="stylesheet" href="intro/story.css?v=type-1">
+</head>
+<body>
+<section class="hive-story" aria-label="Inside the hive">
+  <div class="hive-stage" aria-hidden="true"></div>
+  <div class="hive-script">
+    <div class="hive-beat">
+      <canvas width="360" height="202" role="img" aria-label="A red mite rides on a worker bee above an open brood cell."></canvas>
+      <div class="hive-caption">
+        <h2>Taxi!</h2>
+        <p>That little red thing is a Varroa mite. The worker is giving it a lift to the brood cells.</p>
+      </div>
+      <div class="hive-controls">
+        <span>Scroll to see where it goes ↓</span>
+        <a href="#yearWheel">Skip to the model ↓</a>
+      </div>
+    </div>
+    <div class="hive-beat">
+      <canvas width="360" height="202" role="img" aria-label="The red mite climbs down the wax rim toward a curled larva."></canvas>
+      <div class="hive-caption">
+        <h2>Just made it.</h2>
+        <p>The mite drops off the bee and ducks into a cell with a larva, just before the workers put the wax lid on.</p>
+      </div>
+    </div>
+    <div class="hive-beat">
+      <canvas width="360" height="202" role="img" aria-label="A pupa, a mother mite and her eggs under a wax cap."></canvas>
+      <div class="hive-caption">
+        <h2>Room for a few more.</h2>
+        <p>The larva turns into a pupa. Right next to it, the mite lays her eggs.</p>
+      </div>
+    </div>
+    <div class="hive-beat">
+      <canvas width="360" height="202" role="img" aria-label="Treatment reaches the mite on the adult bee. The wax cap shelters the others."></canvas>
+      <div class="hive-caption">
+        <h2>“Missed me.”</h2>
+        <p>The dose gets most of the mites on adult bees. The wax cap keeps it out of the cell.</p>
+      </div>
+    </div>
+    <div class="hive-beat">
+      <canvas width="360" height="202" role="img" aria-label="A new bee climbs out through a gap in the wax cap with two mites on its back."></canvas>
+      <div class="hive-caption">
+        <h2>Day one on the job.</h2>
+        <p>About 21 days after the egg was laid, the new bee chews its way out. The mother mite and any daughters that survived leave with it.</p>
+      </div>
+    </div>
+    <div class="hive-beat">
+      <canvas width="360" height="202" role="img" aria-label="Treatment reaches the mites riding on a bee beside an empty cell."></canvas>
+      <div class="hive-caption">
+        <h2>Nowhere to hide.</h2>
+        <p>When there’s no brood, the mites are out on the adult bees. In our model, that puts nearly all of them within reach of a dose.</p>
+        <a href="#yearWheel">Pick two dates ↓</a>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="intro/story.js?v=one-take-exit" defer></script>
+<header class="top"><div class="wrap">
+  <div class="lang"><a href="index.html" lang="zh-CN">中文</a> · English</div>
+  <h1>When to treat for Varroa</h1>
+</div></header>
+
+<main class="wrap">
+  <div class="play" id="yearWheel">
+    <div class="wheelbox">
+      <svg id="wheel" viewBox="-24 -24 508 508" role="img" aria-labelledby="wheel-title wheel-desc" tabindex="0">
+        <title id="wheel-title">The year wheel</title>
+        <desc id="wheel-desc">One turn covers a year. The green outer ring shows adult bees. The orange inner ring shows mites, dark for those on bees and light for those in brood cells. The pale arc marks brood season, and green pins mark treatment dates.</desc>
+      </svg>
+      <div class="key" id="key">
+        <button data-part="bee" aria-pressed="false"><i style="background:var(--bee)"></i>Bees</button>
+        <button data-part="mite-p" aria-pressed="false"><i style="background:var(--mite)"></i>Mites on bees</button>
+        <button data-part="mite-r" aria-pressed="false"><i style="background:var(--mite-soft)"></i>Mites in cells</button>
+        <button data-part="brood" aria-pressed="false"><i style="background:var(--brood)"></i>Brood season</button>
+        <button data-part="pin" aria-pressed="false"><i style="background:var(--accent);width:4px"></i>Treatment</button>
+        <button data-part="gap" aria-pressed="false"><i style="background:none;border-top:2px dashed var(--danger);height:0;width:16px"></i>Missed treatment</button>
+      </div>
+      <p class="explain" id="explain">Click a label to highlight it on the wheel.</p>
+      <div class="speed" id="speed" role="group" aria-label="Playback speed"><span>Speed</span><button data-x="0" aria-label="Pause">❚❚</button><button data-x="0.5">0.5×</button><button data-x="1" aria-pressed="true">1×</button><button data-x="2">2×</button><button data-x="4">4×</button><button data-x="8">8×</button></div>
+    </div>
+
+    <div class="side">
+      <div class="group">
+        <h2>Treatment dates</h2>
+        <div class="row"><span class="lab">Presets</span>
+          <button class="chip" data-preset="245,294">Sep + Oct</button>
+          <button class="chip" data-preset="20,105">Jan + Apr</button>
+          <button class="chip" data-preset="">No treatment</button>
+          <button class="chip" type="button" id="qPolicy" aria-pressed="false">Q-learning</button>
+        </div>
+        <p class="pins" id="pins"></p>
+        <p class="tip" id="policyTip">Click the rim to pick up to two dates.</p>
+      </div>
+      <div class="group">
+        <h2>Model settings</h2>
+        <div class="row"><span class="lab">Mites arrive</span><select id="intro"><option value="35">early February</option><option value="125" selected>early May</option><option value="200">mid July</option><option value="280">early October</option></select>
+          <span class="lab" style="min-width:auto;margin-left:8px">per 100 bees</span><select id="load"><option value="1">1 mite</option><option value="5" selected>5 mites</option><option value="15">15 mites</option></select></div>
+        <div class="row"><span class="lab">Damage depends on</span><select id="law"><option value="mass_action" selected>Total mite count</option><option value="mass_phoretic">Mites on adult bees</option><option value="ratio">Mites per adult bee</option></select></div>
+      </div>
+      <div class="group">
+        <h2>How the colony is doing</h2>
+        <div class="result">
+          <div><div class="q">Adult bees</div><div class="a" id="r1"></div><div class="s" id="r1s"></div></div>
+          <div><div class="q">Mites</div><div class="a" id="r2"></div><div class="s" id="r2s"></div></div>
+          <div><div class="q" id="r3q">Mite growth from a small infestation</div><div class="a" id="r3"></div><div class="s" id="r3s"></div></div>
+        </div>
+        <div id="race"></div>
+        <p class="tip">Green is this run. Dashed is Sep + Oct. Grey is no treatment. Red is under 1,000 adult bees.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="why">
+    <p class="takeaway">Wax caps shelter mites. With the May start, Jan + Apr comes too late. Sep + Oct gets the colony through ten years.</p>
+    <h3 style="font-size:19px;margin-bottom:6px">256 runs</h3>
+    <div class="bars" id="bars"></div>
+    <p class="note">Ten years per run. Weak means under 1,000 adult bees for two weeks. Monthly checks trigger a dose above 3 mites per 100 bees.</p>
+  </section>
+</main>
+<footer><div class="wrap">
+  DESE71019 Modelling and Simulation, Imperial College London, 2026. We based the model on Khoury et al. (2011), Booton et al. (2017) and Martin (1998). In the model, a dose kills 95% of the mites on adult bees and 2% of the bees.
+</div></footer>
+
+<script src="q-policy.js"></script>
+<script>
+"use strict";
+/* ============ model: same equations and parameters as the project notebook ============ */
+const P={L0:2000,w:27000,alpha:.25,sigma:.75,m:.1,k:.1,phi:.402,gamma:1e-7,eps:.6,psi:172,se:1/11.75,delta:.006,deltaW:.002,gm:8e-6,nu:1.42,Nref:25000,fref:.35};
+const CMID={ratio:.141,mass_phoretic:.141,mass_action:2.085};
+const TB=183,B0=196.5-TB/2,B1=196.5+TB/2;
+const Lt=t=>P.L0*(1+P.eps*Math.cos(2*Math.PI*(t-P.psi)/365));
+const doy=t=>((t%365)+365)%365;
+const broodOn=t=>{const d=doy(t);return d>=B0&&d<B1;};
+function harm(law,c,N,VP,VR){if(law==='ratio')return c*VP/Math.max(N,1e-12);if(law==='mass_phoretic')return c*VP/P.Nref;return c*P.fref*(VP+VR)/P.Nref;}
+function rhs(t,y,o){const H=y[0],F=y[1],VP=y[2],VR=y[3],N=H+F,R=P.alpha-P.sigma*F/(P.k+N),b=o.law?harm(o.law,o.c,N,VP,VR):0;
+  const a=o.brood?P.gm*N:0,nu=o.brood?P.nu:1,d=o.brood?P.delta:P.deltaW;
+  return [Lt(t)*N/(P.w+N)-H*R-P.gamma*N*H,H*R-P.m*F-b*F,nu*P.se*VR-(a+d)*VP,a*VP-P.se*VR];}
+function rk4(t,y,h,o){const k1=rhs(t,y,o),y2=y.map((v,i)=>v+h/2*k1[i]),k2=rhs(t+h/2,y2,o),y3=y.map((v,i)=>v+h/2*k2[i]),k3=rhs(t+h/2,y3,o),y4=y.map((v,i)=>v+h*k3[i]),k4=rhs(t+h,y4,o);return y.map((v,i)=>v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));}
+function pieces(day){const out=[day];for(const s of [B0,B1]){const d=doy(day);if(s>d+1e-9&&s<d+1-1e-9)out.push(day+(s-d));}out.push(day+1);return out;}
+let ORB=null;
+function healthyOrbit(){if(ORB)return ORB;let y=[22000,8000,0,0];const o={brood:false};
+  for(let d=0;d<365*40;d++)for(let i=0;i<10;i++)y=rk4(d+i*.1,y,.1,o);
+  ORB=[];for(let d=0;d<=365;d++){ORB.push([y[0],y[1]]);for(let i=0;i<10;i++)y=rk4(d+i*.1,y,.1,o);}return ORB;}
+const orbN=t=>{const d=doy(t),i=Math.floor(d),f=d-i,A=ORB[i],B=ORB[Math.min(i+1,365)];return (A[0]+A[1])*(1-f)+(B[0]+B[1])*f;};
+function mf(t,v,br){const N=orbN(t),a=br?P.gm*N:0,nu=br?P.nu:1,d=br?P.delta:P.deltaW;return [nu*P.se*v[1]-(a+d)*v[0],a*v[0]-P.se*v[1]];}
+function mstep(t,v,h,br){const k1=mf(t,v,br),k2=mf(t+h/2,[v[0]+h/2*k1[0],v[1]+h/2*k1[1]],br),k3=mf(t+h/2,[v[0]+h/2*k2[0],v[1]+h/2*k2[1]],br),k4=mf(t+h,[v[0]+h*k3[0],v[1]+h*k3[1]],br);
+  return [v[0]+h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),v[1]+h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];}
+function advanceDay(day,V){const pc=pieces(day);for(let j=0;j<pc.length-1;j++){const a=pc[j],b=pc[j+1],br=broodOn((a+b)/2),n=Math.max(1,Math.ceil((b-a)/.1)),h=(b-a)/n;for(let i=0;i<n;i++)V=V.map(v=>mstep(a+i*h,v,h,br));}return V;}
+/* growth of a few mites in a healthy colony over one year with the given doses */
+const RHO=new Map();
+function annualFactor(days){const key=days.join('/');if(RHO.has(key))return RHO.get(key);healthyOrbit();let V=[[1,0],[0,1]];
+  for(let day=0;day<365;day++){if(days.includes(day))V=V.map(v=>[v[0]*.05,v[1]]);V=advanceDay(day,V);}
+  const T=V[0][0]+V[1][1],D=V[0][0]*V[1][1]-V[1][0]*V[0][1],r=(T+Math.sqrt(Math.max(T*T-4*D,0)))/2;RHO.set(key,r);return r;}
+/* a colony infested on day `intro`; the run is extended on demand, so time never has to stop */
+const HORIZON=10*365;
+function makeRun(o){
+  const orb=healthyOrbit();let H=orb[o.intro][0],F=orb[o.intro][1],N=H+F,VP=o.load*N/100,VR=0;
+  if(broodOn(o.intro)){const a=P.gm*N,T=-a-P.delta-P.se,D=(a+P.delta)*P.se-P.nu*P.se*a,r=(T+Math.sqrt(T*T-4*D))/2;VR=a*VP/(r+P.se);}
+  const run={o,y:[H,F,VP,VR],day:o.intro,pts:[],acts:[],below:null,cross:null,dip:null,collapse:null,minN:N,intro:o.intro,days:o.days};
+  if (o.adaptive) run.checks=[];
+  extendRun(run,o.intro+HORIZON);
+  /* summary over the first ten years */
+  run.sum={collapse:run.collapse,dip:run.dip,minN:run.minN,acts:run.acts.length};
+  return run;}
+function extendRun(run,to){const o=run.o;let y=run.y,day=run.day;
+  for(;day<to&&run.collapse==null;day++){
+    const date=doy(day);
+    let treat=o.days.includes(date);
+    if(o.adaptive && qTreatment.isVisit(date)){
+      const check=qTreatment.decide(day,date,y[0]+y[1],y[2],run.acts.at(-1)??-Infinity);
+      run.checks.push(check);
+      treat=check.treat;
+    }
+    if(treat){y=[y[0]*.98,y[1]*.98,y[2]*.05,y[3]];run.acts.push(day);}
+    run.pts.push([day,y[0]+y[1],y[2],y[3]]);
+    const pc=pieces(day);
+    for(let j=0;j<pc.length-1&&run.collapse==null;j++){const b=pc[j+1],oo={law:o.law,c:CMID[o.law],brood:broodOn((pc[j]+b)/2)};let t=pc[j];
+      while(t<b-1e-12){const N0=y[0]+y[1],bb=harm(o.law,CMID[o.law],N0,y[2],y[3]),h=Math.min(.1,.4/(1+bb),b-t),yn=rk4(t,y,h,oo),N1=yn[0]+yn[1];
+        if(N0>=1000&&N1<1000){const tc=t+h*(N0-1000)/(N0-N1);if(run.cross==null)run.cross=tc;run.below=tc;}
+        if(N0<1000&&N1>=1000)run.below=null;
+        if(run.below!=null&&run.dip==null&&t+h-run.below>=14)run.dip=run.below+14;
+        if(N1<=1){run.collapse=N0>1?t+h*(N0-1)/(N0-N1):t;y=yn;run.pts.push([run.collapse,1,y[2],y[3]]);break;}
+        if(N1<run.minN)run.minN=N1;y=yn;t+=h;}}
+  }
+  run.y=y;run.day=day;}
+const CACHE=new Map();
+function colony(days,intro,law,load,adaptive=false){const k=[adaptive?'q':days.join('/'),intro,law,load].join('|');if(!CACHE.has(k))CACHE.set(k,makeRun({days:adaptive?[]:days,intro,law,load,adaptive}));return CACHE.get(k);}
+function minSoFar(run,t){let m=Infinity;for(const q of run.pts){if(q[0]>t)break;if(q[1]<m)m=q[1];}return m;}
+const keepUp=(run,t)=>{if(run.collapse==null&&t>run.day-60)extendRun(run,run.day+3*365);};
+function at(run,t){const p=run.pts,i=Math.min(p.length-1,Math.max(0,Math.floor(t-p[0][0]))),A=p[i],B=p[Math.min(i+1,p.length-1)];if(B[0]===A[0])return A;const f=Math.min(1,Math.max(0,(t-A[0])/(B[0]-A[0])));return [t,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f,A[3]+(B[3]-A[3])*f];}
+function nextDoseOf(days,t){const s=[...days].sort((a,b)=>a-b);if(!s.length)return null;for(let y=Math.floor(t/365);y<Math.floor(t/365)+3;y++)for(const d of s){const T=y*365+d;if(T>=t-1e-9)return T;}return null;}
+
+/* ============ words ============ */
+const MD=[31,28,31,30,31,30,31,31,30,31,30,31],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dateOf(t){let d=Math.round(doy(t))%365,m=0;while(d>=MD[m]){d-=MD[m];m++;}return (d+1)+' '+MON[m];}
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const round=n=>n>=10000?Math.round(n/1000)*1000:n>=1000?Math.round(n/100)*100:Math.round(n/10)*10;
+const ord=n=>['first','second','third','fourth'][n-1]||n+'th';
+
+/* ============ svg ============ */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,a,parent,text){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const $=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ the wheel: bees outward from R0, mites inward from R0 ============ */
+const W=$('wheel'),CX=230,CY=230,R0=140,RT=64,RM=46,RB=214,NMAX=66000;
+const ang=d=>2*Math.PI*doy(d)/365-Math.PI/2;
+const pt=(d,r)=>[CX+r*Math.cos(ang(d)),CY+r*Math.sin(ang(d))];
+const beeR=N=>R0+3+RT*Math.sqrt(Math.max(N,0)/NMAX);
+const miteDepth=v=>RM*Math.min(1,Math.log10(1+Math.max(v,0))/5);
+function arc(d0,d1,r){const span=((d1-d0)%365+365)%365||365;const [x0,y0]=pt(d0,r),[x1,y1]=pt(d0+span,r);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${span>182.5?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;}
+function ring(series,rOut,rIn){if(series.length<2)return '';let a='',b='';
+  series.forEach((s,i)=>{const [x,y]=pt(s[0],rOut(s));a+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);});
+  for(let i=series.length-1;i>=0;i--){const [x,y]=pt(series[i][0],rIn(series[i]));b+='L'+x.toFixed(1)+' '+y.toFixed(1);}return a+b+'Z';}
+const G={};
+function buildWheel(){
+  el('path',{d:arc(B0,B1,RB),fill:'none',stroke:'var(--brood)','stroke-width':12,'data-part':'brood'},W);
+  for(let m=0,acc=0;m<12;m++){const [x0,y0]=pt(acc,R0-RM-2),[x1,y1]=pt(acc,RB+6);el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:'var(--rule)','stroke-width':1},W);
+    const [tx,ty]=pt(acc+MD[m]/2,RB+22);el('text',{x:tx,y:ty+4,'text-anchor':'middle',style:'font-size:12.5px;fill:var(--muted)'},W,MON[m]);acc+=MD[m];}
+  el('circle',{cx:CX,cy:CY,r:R0,fill:'none',stroke:'var(--rule-2)','stroke-width':1},W);
+  const gBee=el('g',{'data-part':'bee'},W),gGap=el('g',{'data-part':'gap'},W),gHand=el('g',{},W);
+  G.ghost=el('path',{fill:'var(--bee-soft)',opacity:.35},gBee);
+  G.bee=el('path',{fill:'var(--bee)'},gBee);
+  G.miteR=el('path',{fill:'var(--mite-soft)','data-part':'mite-r'},W);
+  G.miteP=el('path',{fill:'var(--mite)','data-part':'mite-p'},W);
+  W.insertBefore(G.miteR,gGap);W.insertBefore(G.miteP,gGap);
+  G.gap=el('path',{fill:'none',stroke:'var(--danger)','stroke-width':3,'stroke-dasharray':'2 6','stroke-linecap':'round'},gGap);
+  G.gapLab=el('text',{'text-anchor':'middle',style:'font-size:13px;font-weight:500;fill:var(--danger)'},gGap);
+  G.pins=el('g',{'data-part':'pin'},W);
+  G.hand=el('line',{x1:CX,y1:CY,stroke:'var(--ink)','stroke-width':1.4},gHand);G.dot=el('circle',{r:4,fill:'var(--ink)'},gHand);
+  G.year=el('text',{x:CX,y:CY-24,'text-anchor':'middle',style:'font-size:13px;fill:var(--muted)'},gHand);
+  G.date=el('text',{x:CX,y:CY+2,'text-anchor':'middle',class:'num',style:'font:600 21px var(--font-display);fill:var(--ink)'},gHand);
+  G.bees=el('text',{x:CX,y:CY+24,'text-anchor':'middle',class:'num',style:'font-size:13px;fill:var(--ink-2)'},gHand);
+  G.mites=el('text',{x:CX,y:CY+42,'text-anchor':'middle',class:'num',style:'font-size:12.5px;fill:var(--mite)'},gHand);
+  G.death=el('g',{},W);
+  G.note=el('g',{class:'note'},W);
+  const o=healthyOrbit();G.ghost.setAttribute('d',ring(o.map((s,d)=>[d,s[0]+s[1]]),s=>beeR(s[1]),()=>R0+3));
+}
+function drawPins(days,used,grey,missedLabel){G.pins.innerHTML='';
+  for(const d of days){const [x2,y2]=pt(d,RB+2),[x3,y3]=pt(d,R0-RM),col=grey?'var(--muted)':'var(--accent)';
+  el('line',{x1:x3,y1:y3,x2,y2,stroke:col,'stroke-width':1.2,'stroke-dasharray':'3 4',opacity:.6},G.pins);
+  el('circle',{cx:x2,cy:y2,r:8,fill:used.includes(d)?'var(--accent)':'var(--paper)',stroke:col,'stroke-width':2.6},G.pins);
+  if(missedLabel===d){const [lx,ly]=pt(d,RB+34),w=62;el('rect',{x:lx-w/2,y:ly-11,width:w,height:22,rx:3,fill:'var(--paper)',stroke:'var(--danger)','stroke-width':1.4,transform:`rotate(-6 ${lx} ${ly})`},G.pins);
+    el('text',{x:lx,y:ly+5,'text-anchor':'middle',transform:`rotate(-6 ${lx} ${ly})`,style:'font-size:13px;font-weight:500;fill:var(--danger)'},G.pins,'unused');}}}
+
+/* ============ race chart ============ */
+const RW=640,RH=210,ml=48,mr=10,mt=10,iw=RW-ml-mr,ih=RH-mt-24;
+const sy=N=>mt+ih-Math.sqrt(Math.max(N,0)/NMAX)*ih;
+/* a three-year window that scrolls with time */
+const WIN=3*365,YEARLAB=k=>'Jan, year '+k;
+function drawRace(t){const host=$('race'),intro=S.intro,x0=Math.max(intro,t-2.4*365),x1=x0+WIN;
+  host.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${RW} ${RH}`,role:'img','aria-label':'Adult bees over time'},host);
+  const sx=v=>ml+(v-x0)/WIN*iw;
+  el('rect',{x:ml,y:sy(1000),width:iw,height:sy(0)-sy(1000),fill:'var(--danger-soft)'},svg);
+  for(const v of [1000,20000,60000]){el('line',{x1:ml,x2:ml+iw,y1:sy(v),y2:sy(v),stroke:v===1000?'var(--danger)':'var(--rule)','stroke-width':1,'stroke-dasharray':v===1000?'4 3':''},svg);el('text',{x:ml-6,y:sy(v)+4,'text-anchor':'end',class:'num',style:'font-size:11px;fill:var(--muted)'},svg,fmt(v));}
+  for(let y=Math.ceil(x0/365);y*365<x1;y++){el('line',{x1:sx(y*365),x2:sx(y*365),y1:mt,y2:mt+ih,stroke:'var(--rule)'},svg);el('text',{x:sx(y*365),y:RH-6,'text-anchor':'middle',style:'font-size:11px;fill:var(--muted)'},svg,YEARLAB(y-Math.floor(intro/365)+1));}
+  const path=(run,upto,attrs)=>{let d='';const i0=Math.max(0,Math.floor(x0-run.pts[0][0])-1);for(let i=i0;i<run.pts.length;i++){const q=run.pts[i];if(q[0]>upto)break;d+=(d?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1);}if(d)el('path',Object.assign({d,fill:'none'},attrs),svg);};
+  path(noneRun,x1,{stroke:'var(--rule-2)','stroke-width':1.4});
+  path(recRun,x1,{stroke:'var(--muted)','stroke-width':1.6,'stroke-dasharray':'6 4'});
+  for(const a of run.acts)if(a>=x0&&a<=t)el('line',{x1:sx(a),x2:sx(a),y1:mt,y2:mt+ih,stroke:'var(--accent)','stroke-width':1.4},svg);
+  path(run,Math.min(t,run.collapse??t),{stroke:'var(--bee)','stroke-width':2.4,'stroke-linejoin':'round'});
+  if(run.collapse!=null&&t>=run.collapse&&run.collapse>=x0)el('circle',{cx:sx(run.collapse),cy:sy(0),r:4.5,fill:'var(--danger)'},svg);
+  el('line',{x1:sx(t),x2:sx(t),y1:mt,y2:mt+ih,stroke:'var(--ink)','stroke-width':1,opacity:.5},svg);}
+
+/* ============ state ============ */
+const REC=[245,294];
+let S={days:[...REC],adaptive:false,intro:125,law:'mass_action',load:5};
+let run,recRun,noneRun,factor,loopT=0,raf=null,lastNow=0;
+const SPEED=110;let MUL=1;
+document.querySelectorAll('#speed button').forEach(b=>b.addEventListener('click',()=>{MUL=+b.dataset.x;document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
+function recompute(){
+  run=colony(S.days,S.intro,S.law,S.load,S.adaptive);recRun=colony(REC,S.intro,S.law,S.load);noneRun=colony([],S.intro,S.law,S.load);
+  factor=S.adaptive?null:annualFactor([...S.days].sort((a,b)=>a-b));
+  $('r3q').textContent=S.adaptive?"Doses so far":"Mite growth from a small infestation";
+  $('policyTip').textContent=S.adaptive
+    ? "Checks about every four weeks. No yearly dose limit."
+    : "Click the rim to pick up to two dates.";
+  $('qPolicy').setAttribute('aria-pressed',String(S.adaptive));
+  if(!S.adaptive){
+    $('r3').innerHTML='×'+(factor<10?factor.toFixed(2):fmt(factor))+(factor<1?'<span class="dn">↓</span>':'<span class="up" style="color:var(--danger)">↑</span>');
+    $('r3s').textContent='after one year';
+    $('pins').innerHTML=S.days.length?'Treat on '+[...S.days].sort((a,b)=>a-b).map(d=>'<b>'+dateOf(d)+'</b>').join(' and '):'No treatment';
+  }
+  document.querySelectorAll('[data-preset]').forEach(b=>{const v=b.dataset.preset,on=!S.adaptive&&v===[...S.days].sort((a,b)=>a-b).join(',');b.setAttribute('aria-pressed',String(on));b.classList.toggle('rec',v==='245,294');});
+  loopT=S.intro;
+  if(reduced)frame(run.collapse??S.intro+3*365);else frame(loopT);
+}
+function storyText(){const r=run,days=[...S.days].sort((a,b)=>a-b);
+  if(r.collapse!=null){const miss=nextDoseOf(days,r.collapse);
+    if(!r.acts.length&&miss!=null)return `Dead before its first dose (${dateOf(miss)}).`;
+    return `Dead despite ${r.acts.length?r.acts.length+' dose'+(r.acts.length>1?'s':''):'no treatment'}.`;}
+  if(r.dip!=null)return `Close call, then recovers.`+(factor>=1?' Mites stay.':'');
+  return `Never in danger.`+(factor>=1?' Mites stay, kept low.':'');}
+
+/* ============ animation loop ============ */
+function frame(t){
+  const dead=run.collapse!=null&&t>=run.collapse,end=dead?run.collapse:t,s=at(run,end);
+  const win=run.pts.filter(q=>q[0]<=end&&q[0]>Math.max(S.intro-1,end-364));
+  /* after a collapse time keeps running: the colony's last year fades out instead of restarting */
+  const fade=dead?Math.max(.18,1-(t-run.collapse)/150):1;[G.bee,G.miteR,G.miteP].forEach(p=>p.style.opacity=fade);
+  G.bee.setAttribute('d',ring(win.map(q=>[q[0],q[1]]),q=>beeR(q[1]),()=>R0+3));
+  G.miteR.setAttribute('d',ring(win.map(q=>[q[0],q[2]+q[3]]),()=>R0-1,q=>R0-1-miteDepth(q[1])));
+  G.miteP.setAttribute('d',ring(win.map(q=>[q[0],q[2],q[3]]),()=>R0-1,q=>R0-1-miteDepth(q[1]+q[2])*(q[1]/Math.max(q[1]+q[2],1e-9))));
+  const [hx,hy]=pt(t,RB+2);G.hand.setAttribute('x2',hx);G.hand.setAttribute('y2',hy);G.dot.setAttribute('cx',hx);G.dot.setAttribute('cy',hy);
+  G.year.textContent='Year '+(Math.floor(t/365)-Math.floor(S.intro/365)+1);G.date.textContent=dateOf(t);
+  G.bees.textContent=dead?'Collapsed '+dateOf(run.collapse):fmt(round(s[1]))+' adult bees';
+  const tot=s[2]+s[3];G.mites.textContent=dead?'':fmt(round(tot))+' mites, '+Math.round(100*s[3]/Math.max(tot,1e-9))+'% in brood cells';
+  let currentTreatments=S.days;
+  if(S.adaptive){
+    const day=Math.floor(end);
+    const given=run.acts.filter(a=>a<=end);
+    currentTreatments=given.filter(a=>Math.floor(a/365)===Math.floor(day/365)).map(doy);
+    const check=run.checks.findLast(a=>a.day<=end);
+    $('r3').textContent=fmt(given.length);
+    $('r3s').textContent='';
+    $('pins').textContent=check
+      ? dateOf(check.day)+' · '+(check.treat?"treated":"waited")+' · '+check.load.toFixed(1)+" mites per 100 bees"
+      : "No checks yet";
+  }
+  G.death.innerHTML='';let missLabel=null;
+  if(dead){const [cx,cy]=pt(run.collapse,R0+18);el('path',{d:`M${cx-7} ${cy-7}L${cx+7} ${cy+7}M${cx+7} ${cy-7}L${cx-7} ${cy+7}`,stroke:'var(--danger)','stroke-width':3,'stroke-linecap':'round'},G.death);
+    const [tx,ty]=pt(run.collapse,R0+80);el('text',{x:tx,y:ty+4,'text-anchor':'middle',style:'font-size:13px;font-weight:500;fill:var(--danger)'},G.death,'Lost on '+dateOf(run.collapse));
+    const miss=S.adaptive?null:nextDoseOf(S.days,run.collapse);
+    if(miss!=null){const upto=Math.min(t,miss);if(upto>run.collapse+.5)G.gap.setAttribute('d',arc(run.collapse,upto,R0+36));else G.gap.setAttribute('d','');
+      const [lx,ly]=pt(run.collapse+(miss-run.collapse)/2,R0+54);G.gapLab.setAttribute('x',lx);G.gapLab.setAttribute('y',ly+4);G.gapLab.textContent=t>=miss?Math.round(miss-run.collapse)+' days too late':'';
+      if(t>=miss)missLabel=doy(miss);}}
+  if(!dead||S.adaptive||!S.days.length){G.gap.setAttribute('d','');G.gapLab.textContent='';}
+  if(FOCUS)drawNote(FOCUS,t,dead,currentTreatments);
+  drawPins(currentTreatments,S.adaptive?currentTreatments:run.acts.filter(a=>a<=end&&a>end-30).map(doy),dead,missLabel);
+  drawRace(t);
+  /* live numbers with a trend arrow (compared with two weeks earlier) */
+  const prev=at(run,Math.max(S.intro,end-14)),arr=(now,was,goodUp)=>now>was*1.01?`<span class="${goodUp?'up':'dn'}">↑</span>`:now<was*.99?`<span class="${goodUp?'dn':'up'}">↓</span>`:'';
+  if(dead){$('r1').innerHTML='0<span class="dn">✕</span>';$('r1s').textContent='from '+dateOf(run.collapse);$('r2').textContent='–';$('r2s').textContent='';}
+  else{$('r1').innerHTML=fmt(round(s[1]))+arr(s[1],prev[1],true);$('r1s').textContent='Low so far '+fmt(round(minSoFar(run,end)));
+    $('r2').innerHTML=fmt(round(s[2]+s[3]))+arr(s[2]+s[3],prev[2]+prev[3],false);$('r2s').textContent=Math.round(100*s[3]/Math.max(s[2]+s[3],1e-9))+'% in cells';}
+}
+/* never stops: time runs on forever, and the simulation is extended a few years at a time */
+function tick(now){const dt=Math.min(.1,(now-lastNow)/1000);lastNow=now;
+  loopT+=dt*SPEED*MUL;[run,recRun,noneRun].forEach(r=>keepUp(r,loopT+2*365));
+  frame(loopT);raf=requestAnimationFrame(tick);}
+
+/* ============ input ============ */
+function setDay(d){d=Math.round(doy(d))%365;if(S.days.length<2){S.days=[...S.days,d];}else{const dist=x=>Math.min(Math.abs(x-d),365-Math.abs(x-d));const i=dist(S.days[0])<=dist(S.days[1])?0:1;S.days=S.days.map((x,j)=>j===i?d:x);}recompute();}
+W.addEventListener('click',ev=>{if(S.adaptive)return;const r=W.getBoundingClientRect(),x=(ev.clientX-r.left)*508/r.width-24-CX,y=(ev.clientY-r.top)*508/r.height-24-CY,rr=Math.hypot(x,y);if(rr<R0-RM-6||rr>RB+30)return;
+  let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=2*Math.PI;setDay(a/(2*Math.PI)*365);});
+W.addEventListener('keydown',e=>{if(S.adaptive||!['ArrowLeft','ArrowRight'].includes(e.key)||!S.days.length)return;e.preventDefault();const s=[...S.days].sort((a,b)=>a-b);S.days=[s[0],doy(s[1]+(e.key==='ArrowRight'?7:-7))];recompute();});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{S.adaptive=false;S.days=b.dataset.preset?b.dataset.preset.split(',').map(Number):[];recompute();}));
+$('qPolicy').addEventListener('click',()=>{S.adaptive=!S.adaptive;recompute();});
+$('intro').addEventListener('change',e=>{S.intro=+e.target.value;recompute();});
+$('law').addEventListener('change',e=>{S.law=e.target.value;recompute();});
+$('load').addEventListener('change',e=>{S.load=+e.target.value;recompute();});
+
+/* ============ archived 256-scenario summary ============ */
+$('bars').innerHTML=[['No treatment','',256,256],['Jan + Apr','',243,256],['Sep + Oct','',1,156],['Monthly checks, up to 2 doses a year','',37,256],['Monthly checks, no limit','~3 doses a year',0,0]]
+  .map(r=>`<div class="r"><div>${r[0]}<small>${r[1]}</small></div><div class="bar"><i class="d" style="width:${r[3]/2.56}%"></i><i class="c" style="width:${r[2]/2.56}%"></i></div><div class="v">${r[2]} lost, ${r[3]} weak</div></div>`).join('');
+
+/* legend: click a tag to light up that part of the wheel and label it */
+const EXPLAIN={
+  bee:'A thicker green ring means more bees. The pale green ring is the same colony starting without mites.',
+  'mite-p':'A dose kills most of the mites riding on adult bees.',
+  'mite-r':'Mites can breed under the wax cap, where a dose cannot reach them.',
+  brood:'In this model, the colony raises brood from mid-April to mid-October.',
+  pin:'Green pins mark treatment dates.',
+  gap:'This shows how many days the colony would have had to survive to reach its next dose. Try Jan + Apr.'};
+const NAME={bee:'Bees','mite-p':'Mites on bees','mite-r':'Mites in cells',brood:'Brood season',pin:'Treatment',gap:'Missed treatment'};
+let FOCUS=null;
+function drawNote(part,t,dead,dates){G.note.innerHTML='';let a=null;
+  if(part==='bee')a=pt(172,R0+44);
+  else if(part==='mite-p'&&!dead)a=pt(t-14,R0-6);
+  else if(part==='mite-r'&&!dead){const s=at(run,Math.max(S.intro,t-14)),tot=s[2]+s[3];a=pt(t-14,Math.max(R0-RM+4,R0-1-miteDepth(tot)+6));}
+  else if(part==='brood')a=pt(196.5,RB);
+  else if(part==='pin'&&dates.length)a=pt(S.adaptive?dates.at(-1):Math.min(...dates),RB+2);
+  else if(part==='gap'&&dead&&!S.adaptive){const miss=nextDoseOf(S.days,run.collapse);if(miss!=null&&t>run.collapse+5)a=pt(run.collapse+Math.min(t-run.collapse,miss-run.collapse)/2,R0+36);}
+  if(!a)return;
+  const dx=a[0]-CX,dy=a[1]-CY,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,inward=part.startsWith('mite'),k=inward?-1:1;
+  const lx=a[0]+ux*34*k,ly=a[1]+uy*34*k;
+  el('circle',{cx:a[0],cy:a[1],r:9,fill:'none',stroke:'var(--ink)','stroke-width':2},G.note);
+  el('line',{x1:a[0]+ux*9*k,y1:a[1]+uy*9*k,x2:lx,y2:ly,stroke:'var(--ink)','stroke-width':1.5},G.note);
+  const txt=NAME[part],w=txt.length*7.4+18,anchorLeft=lx<CX;
+  el('rect',{x:anchorLeft?lx-w:lx,y:ly-12,width:w,height:24,rx:12,fill:'var(--ink)'},G.note);
+  el('text',{x:anchorLeft?lx-w/2:lx+w/2,y:ly+5,'text-anchor':'middle',style:'font-size:13px;font-weight:500;fill:var(--paper)'},G.note,txt);}
+function setFocus(part){FOCUS=FOCUS===part?null:part;
+  document.querySelectorAll('#key button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.part===FOCUS)));
+  W.classList.toggle('focus',!!FOCUS);W.querySelectorAll('[data-part]').forEach(e=>e.classList.toggle('on',e.dataset.part===FOCUS));
+  $('explain').textContent=FOCUS?EXPLAIN[FOCUS]:'Click a label to highlight it on the wheel.';if(!FOCUS)G.note.innerHTML='';
+  if(reduced&&run)frame(run.collapse??S.intro+3*365);}
+document.querySelectorAll('#key button').forEach(b=>b.addEventListener('click',()=>setFocus(b.dataset.part)));
+
+buildWheel();recompute();
+if(!reduced){lastNow=performance.now();raf=requestAnimationFrame(tick);}
+</script>
+</body>
+</html>

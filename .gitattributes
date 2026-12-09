@@ -1,0 +1,5 @@
+*.pdf binary
+
+# Fingerprinted by sensitivity_round1.py (raw-byte hashes); keep LF on every platform.
+reproduction-py/sensitivity_round1.py text eol=lf
+reproduction-py/sensitivity_ranges.json text eol=lf

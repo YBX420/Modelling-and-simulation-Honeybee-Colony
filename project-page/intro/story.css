@@ -1,0 +1,116 @@
+.hive-story {
+  --hive-night: #1e202b;
+  color: #fff6e3;
+  background: var(--hive-night);
+}
+.hive-story [hidden] { display: none !important; }
+.hive-stage { display: none; }
+.hive-beat {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  isolation: isolate;
+}
+.hive-beat canvas, .hive-stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  object-position: 63% center;
+}
+.hive-beat canvas { z-index: -2; }
+.hive-beat::before, .hive-stage::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(90deg, #151624c2 0%, #15162494 28%, transparent 52%);
+}
+.hive-beat::before { z-index: -1; }
+.hive-caption {
+  width: min(36vw, 520px);
+  margin-left: clamp(32px, 6vw, 110px);
+  padding-block: 65px;
+}
+.hive-caption h2 {
+  color: inherit;
+  font: 720 clamp(38px, 4.7vw, 78px)/1.06 var(--font-display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+:lang(zh-CN) .hive-caption h2 {
+  font-size: clamp(35px, 4vw, 70px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -.01em;
+}
+.hive-caption h2 span { white-space: nowrap; }
+.hive-caption p {
+  margin: 18px 0 0;
+  max-width: 28em;
+  color: #ffedd4;
+  font-size: clamp(17px, 1.4vw, 23px);
+  line-height: 1.55;
+}
+.hive-caption a { display: inline-block; margin-top: 24px; color: #fff4db; text-underline-offset: .28em; }
+.hive-controls {
+  position: absolute;
+  z-index: 1;
+  right: clamp(24px, 5vw, 85px);
+  left: clamp(32px, 6vw, 110px);
+  bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.hive-controls a {
+  color: #fff6e3;
+  text-shadow: 0 1px 8px #0f0907, 0 0 15px #0f0907;
+  text-underline-offset: .27em;
+}
+.hive-story.is-playing { display: grid; }
+.hive-story.is-playing > * { grid-area: 1 / 1; }
+.hive-story.is-playing .hive-stage {
+  display: block;
+  position: sticky;
+  z-index: 0;
+  top: 0;
+  align-self: start;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hive-story.is-playing .hive-beat { min-height: 105svh; z-index: 1; pointer-events: none; }
+.hive-story.is-playing .hive-beat:last-child { min-height: 158svh; }
+.hive-stage .hive-caption {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  padding: 0;
+  transform: translateY(-50%);
+  opacity: 0;
+}
+.hive-story.is-playing .hive-beat .hive-caption :is(h2, p) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hive-story.is-playing .hive-beat:last-child .hive-caption {
+  position: sticky;
+  top: 85svh;
+  align-self: start;
+  margin-top: 85svh;
+  padding: 0;
+}
+.hive-story.is-playing .hive-beat:last-child a { margin: 0; }
+.hive-story.is-playing .hive-beat::before { display: none; }
+.hive-story.is-playing .hive-beat > canvas { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.hive-story.is-playing .hive-beat a { pointer-events: auto; }

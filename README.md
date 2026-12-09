@@ -8,8 +8,8 @@ When should a beekeeper treat a hive against *Varroa destructor*, and does the r
 
 | Path | What it is |
 |---|---|
-| [simulation/submission.pdf](simulation/submission.pdf) | The report |
-| [simulation/submission.typ](simulation/submission.typ) | Report source (Typst) |
+| [simulation/report/submission.pdf](simulation/report/submission.pdf) | The report |
+| [simulation/report/submission.typ](simulation/report/submission.typ) | Report source (Typst) |
 | [simulation/honeybee_varroa.ipynb](simulation/honeybee_varroa.ipynb) | Executable notebook with the model, analyses, interactive explorers and checks |
 | [simulation/outputs/figures/policy_comparison.gif](simulation/outputs/figures/policy_comparison.gif) | Animation comparing the treatment strategies |
 | [simulation/outputs](simulation/outputs) | Figures and cached results of the heavy experiments |

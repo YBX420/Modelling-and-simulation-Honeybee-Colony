@@ -1,4 +1,4 @@
-"""Check that numbers quoted in submission.typ agree with the saved results.
+"""Check that numbers quoted in report/submission.typ agree with the saved results.
 
 Each check reads a value from outputs/ and confirms that the report quotes it
 with the stated rounding. Run with: python -m pytest tests/test_report_numbers.py
@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = (ROOT / "submission.typ").read_text(encoding="utf-8")
+REPORT = (ROOT / "report" / "submission.typ").read_text(encoding="utf-8")
 CACHE = ROOT / "outputs" / "cache"
 CHECKS = json.loads((ROOT / "outputs" / "checks.json").read_text(encoding="utf-8"))["checks"]
 LAWS = ("ratio", "mass_phoretic", "mass_action")

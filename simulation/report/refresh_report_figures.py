@@ -1,6 +1,6 @@
 """Lay out the report figures from the committed plots and verification results.
 
-Run with python refresh_report_figures.py from any directory. This only reads
+Run with python report/refresh_report_figures.py from any directory. This only reads
 the saved PNGs and checks.json. It does not import or execute the notebook.
 """
 
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 
-OUTPUTS = Path(__file__).resolve().parent / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
 FIGURES = OUTPUTS / "figures"
 BLUE = "#0072B2"
 ORANGE = "#E69F00"

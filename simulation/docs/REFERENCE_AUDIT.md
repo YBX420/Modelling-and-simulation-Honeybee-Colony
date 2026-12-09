@@ -30,11 +30,11 @@ earlier readings. Online publisher availability was not rechecked for every link
 ## Corrections applied
 
 - Source-inherited parameters are distinguished from measured parameters in
-  [PARAMETER_PROVENANCE.md](PARAMETER_PROVENANCE.md).
+  [PARAMETER_PROVENANCE.md](../PARAMETER_PROVENANCE.md).
 - The effective harm coefficient is described as **tested against** field
   outcomes, not successfully field-calibrated: the joint interval is empty
   under the stated assumptions. The comparison is reproduced in the notebook's
-  harm calibration (§6) and saved in [calibration.json](outputs/cache/calibration.json).
+  harm calibration (§6) and saved in [calibration.json](../outputs/cache/calibration.json).
 - Mite measurements use 100 VP/N; broodless total counts can use VP+VR only
   when the reservoir is empty. Ether-roll correction ranges are not paired
   as though all extrema came from one colony.
@@ -92,14 +92,14 @@ records earlier project readings and retained context.
 | Al Toufailia, Scandian and Ratnieks (2015), article copy and abstract | High kill under specific broodless winter conditions. This supports the choice to explore high kill fractions. The 99% pulse and adult loss assumptions remain scenario choices. [Trial](https://doi.org/10.1080/00218839.2015.1106777) |
 | Honey Bee Health Coalition (2022), local 8th-edition guide | The guide provides 2–3 mites per 100 adults as a general reference and varies thresholds with colony phase. The adaptive threshold and its 28-day sampling grid are simulation design choices. [Guide](https://honeybeehealthcoalition.org/wp-content/uploads/2022/08/HBHC-Guide_Varroa-Mgmt_8thEd-082422.pdf) |
 
-The assessment [notebook](honeybee_varroa.ipynb) and [checks](outputs/checks.json)
+The assessment [notebook](../honeybee_varroa.ipynb) and [checks](../outputs/checks.json)
 link the source assumptions to the current evidence. The paired seasonal
 anchor at 12 tests the consequences of changing the growth fit within
 this model.
 
 ## 12 November uncertainty audit
 
-The first sensitivity screen distinguishes parameter status from the evidence for its numerical range. [The executable specification](sensitivity_ranges.json) stores both, including explicit not-run alternatives. No new field fitting is claimed.
+The first sensitivity screen distinguishes parameter status from the evidence for its numerical range. [The executable specification](../sensitivity_ranges.json) stores both, including explicit not-run alternatives. No new field fitting is claimed.
 
 - Khoury 2011: original w selected without a reported empirical fit; alpha motivated by earliest foraging, sigma chosen for a one-third reversal boundary.
 - Booton 2017 Table 1: k, m and crowding gamma are author choices; phi is inactive when mu=0.
@@ -111,4 +111,4 @@ The first sensitivity screen distinguishes parameter status from the evidence fo
 - Genersch 2010: roughly 50 percent winter loss above 20 mites/100; the old hard October comparison is a model stress test, not a deterministic empirical death boundary.
 - MUST-B: public stage-specific and adult/management time series are a candidate for future joint fitting. Neither epsilon=0.6 nor day172 is presented as fitted.
 
-The parameter ledger contains DOI links. [The first-round report](outputs/sensitivity-round1/REPORT.md) and [raw result](outputs/sensitivity-round1/results.json) preserve the design, exclusions, outcomes and numerical checks. Broader c intervals are declared exploratory unions of conflicting historical comparison targets.
+The parameter ledger contains DOI links. [The first-round report](../outputs/sensitivity-round1/REPORT.md) and [raw result](../outputs/sensitivity-round1/results.json) preserve the design, exclusions, outcomes and numerical checks. Broader c intervals are declared exploratory unions of conflicting historical comparison targets.

@@ -1,14 +1,14 @@
 # Honeybee–Varroa submission
 
-The [report](submission.pdf) and [notebook](honeybee_varroa.ipynb) compare local mite invasion with protection of a seasonally forced colony after a finite introduction. The notebook contains the model code, a harm calibration against field targets, four interactive explorations with static figures, paired policy comparisons and numerical checks.
+The [report](report/submission.pdf) and [notebook](honeybee_varroa.ipynb) compare local mite invasion with protection of a seasonally forced colony after a finite introduction. The notebook contains the model code, a harm calibration against field targets, four interactive explorations with static figures, paired policy comparisons and numerical checks.
 
 ## Report diagrams
 
-Figures 1 and 2 in [submission.typ](submission.typ) use independently authored, editable vector artwork: [worker and mite life histories](outputs/figures/life_cycle.svg) and [the four-state model](outputs/figures/system_diagram.svg). Edit these SVGs directly; their labels, illustrations and connectors are vector elements. The notebook's older PNG diagrams are separate assets, so rerunning the notebook does not overwrite the report artwork.
+Figures 1 and 2 in [submission.typ](report/submission.typ) use independently authored, editable vector artwork: [worker and mite life histories](outputs/figures/life_cycle.svg) and [the four-state model](outputs/figures/system_diagram.svg). Edit these SVGs directly; their labels, illustrations and connectors are vector elements. The notebook's older PNG diagrams are separate assets, so rerunning the notebook does not overwrite the report artwork.
 
-Compile the report with `typst compile submission.typ` from this directory. Check the resulting pages at their printed size after changing a diagram or caption.
+Compile the report from this directory with `typst compile --root . report/submission.typ`. The `--root .` lets the report read the figures in `outputs/`. Check the resulting pages at their printed size after changing a diagram or caption.
 
-Run `python refresh_report_figures.py` to rebuild the report panels for Figures 3, 5, 6, 7, 8 and 10 from the saved plots and numerical results. It writes the report-only PNGs without running the notebook.
+Run `python report/refresh_report_figures.py` to rebuild the report panels for Figures 3, 5, 6, 7, 8 and 10 from the saved plots and numerical results. It writes the report-only PNGs without running the notebook.
 
 ## Run the notebook
 
@@ -49,7 +49,7 @@ Set **N_WORKERS** to 1 for serial execution. Higher settings use joblib's loky b
 
 The tests execute the notebook in a fresh kernel with sliders skipped and compare the [saved checks](outputs/checks.json) against the regression anchors. The checks include recomputing representative paired draws from the matched experiment and rerunning them at a tighter solver tolerance. The notebook runs with the pinned NumPy 1.26 and with NumPy 2.x. The day-20 phoretic-only winter pulse has a multiplier of 0.892409. The 0.872 diagnostic applies 99% kill to both mite compartments.
 
-See the [assessment evidence map](ASSESSMENT_EVIDENCE.md) for the results supporting each criterion.
+See the [assessment evidence map](docs/ASSESSMENT_EVIDENCE.md) for the results supporting each criterion.
 
 ## Parameter uncertainty and first sensitivity screen
 
@@ -71,13 +71,15 @@ Section 16 of the notebook trains a treatment policy by batch Q-learning on 64 t
 
 | Path | Contents |
 |---|---|
-| `submission.typ`, `submission.pdf`, `refs.bib` | Report source, compiled report and bibliography |
 | `honeybee_varroa.ipynb` | Model, analyses, explorers and checks |
-| `REPORT.md` | Markdown working text of the report, cited by the evidence map |
-| `ASSESSMENT_EVIDENCE.md`, `PARAMETER_PROVENANCE.md`, `REFERENCE_AUDIT.md` | Criterion map, parameter ledger and referencing audit |
-| `refresh_report_figures.py` | Rebuilds the `*-report.png` panels used in the report |
+| `requirements.txt`, `requirements-tested.txt` | Python dependencies and the tested pins |
 | `sensitivity_round1.py`, `sensitivity_ranges.json` | First sensitivity screen and its parameter ranges |
+| `PARAMETER_PROVENANCE.md` | Parameter ledger: every value and its source |
+| `report/` | `submission.typ` (source), `submission.pdf` (compiled report), `refs.bib`, `REPORT.md` (Markdown working text cited by the evidence map) and `refresh_report_figures.py` (rebuilds the `*-report.png` panels) |
+| `docs/` | `ASSESSMENT_EVIDENCE.md` (criterion map) and `REFERENCE_AUDIT.md` (referencing audit) |
 | `outputs/figures` | Figures written by the notebook, report panels and the policy animation |
 | `outputs/cache` | Saved results of the heavy experiments |
 | `outputs/sensitivity-round1` | Results of the first sensitivity screen |
-| `tests` | Notebook execution, regression and report-number tests |
+| `tests/` | Notebook execution, regression and report-number tests |
+
+The sensitivity script, its range file and the parameter ledger stay next to the notebook. The script fingerprints its own bytes and the range file to validate the saved screen, and the screen's report links the ledger by that path, so moving them would invalidate the saved results.

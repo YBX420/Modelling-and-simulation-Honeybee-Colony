@@ -33,7 +33,7 @@ The tools follow from that structure:
 | Coupled seasonal | 4, piecewise-smooth | brood switch, three harm laws | Floquet invasion threshold, transcritical exchange | monodromy, Poincaré map, Lyapunov exponents |
 | Treatment | 4, impulsive | pulses, triggers, caps, adult cost | failure before the first pulse | event location, paired ensembles |
 
-![System diagram](outputs/figures/system_diagram.png)
+![System diagram](../outputs/figures/system_diagram.png)
 
 *Figure 1. Stage-6 states and couplings. The dashed grey arrow marks the adult count setting the invasion rate. Purple arrows are treatment pulses; the dashed one acts only under the harsh policy.*
 
@@ -41,7 +41,7 @@ The tools follow from that structure:
 
 **Stress.** Booton adds a loss $S=\mu/(\phi+N)$ to both worker groups. Its total, $SN$, saturates at $\mu$ bees per day, so a small colony suffers a higher per-capita loss: a strong Allee effect. At $\mu=150$ bees/day a stable colony near (21,643, 8,380) coexists with the stable extinction state. The two are separated by a saddle near (2,927, 1,064), whose stable manifold is the basin boundary (Figure 2). As $\mu$ increases, the stable state and the saddle approach each other and annihilate in a saddle-node fold at $\mu=287.72$. Recovery time diverges at the fold, and a slow stress ramp shows hysteresis: once the colony has collapsed past the fold, lowering the stress does not bring it back.
 
-![Booton phase portrait](outputs/figures/booton_phase.png)
+![Booton phase portrait](../outputs/figures/booton_phase.png)
 
 *Figure 2. Booton model. (a) Phase plane at $\mu=150$: the separatrix divides colonies that recover from those that die out. (b) Equilibrium branches against stress, with a slow ramp up and back down that collapses past the fold and does not return. (c) Recovery time diverging at the fold.*
 
@@ -94,13 +94,13 @@ The mite clock is fast compared with the forcing: $\varepsilon=1/(s_eT)=0.032$. 
 The scale separation suggests an **adiabatic** multiplier: freeze $N$, grow at the leading eigenvalue of the mite matrix, and let a pulse remove the phoretic share $f_P$ of that eigenvector,
 $\rho_{\rm ad}=\exp(\int_0^T\lambda_{\rm dom}\,dt)(1-p f_P)$. Away from the brood switches it overestimates the exact Floquet multiplier by 5–7% (Figure 3). It fails near the switches. At switch-on every mite is still phoretic, although the frozen mode puts most of them in brood, which gives up to 15-fold error. After switch-off the residual brood decays as $e^{-s_e\tau}$, and the survivor factor $1-p$ magnifies that residue: at 95% kill the error stays above 10% for 55–57 days, about five emergence times. This locates where the separation of scales breaks down. It is also why every result below uses the exact monodromy. The monodromy is the year-long flow of the linear mite block along the periodic bee orbit, integrated piecewise and with no averaging, so $\rho$ involves no scale assumption.
 
-![Adiabatic against exact multiplier](outputs/figures/adiabatic.png)
+![Adiabatic against exact multiplier](../outputs/figures/adiabatic.png)
 
 *Figure 3. Error of the adiabatic multiplier for a single 95% pulse on each day; brood switches dotted.*
 
 ## 6. Accuracy, stability and cost
 
-![Solver verification](outputs/figures/solver_verification.png)
+![Solver verification](../outputs/figures/solver_verification.png)
 
 *Figure 4. (a) RK4 error against step in float64 and float32, with the round-off floor. (b) Work against precision for RK4 and RKF45.*
 
@@ -122,7 +122,7 @@ Tolerances are $10^{-7}$ to $10^{-8}$ for ensembles and $2\times10^{-9}$ for tra
 
 Rare mites follow the linear block along the healthy orbit. Their annual multiplier $\rho$ is the leading Floquet multiplier of the monodromy matrix, including any pulse matrices. **$\rho=1$ is a gain/loss threshold**: in-brood reproduction over the year exactly balances mite death plus treatment kill. Untreated, $\rho$ rises from 20 to 87 as the brood season lengthens from 128 to 183 days.
 
-![Kill needed for invasion threshold](outputs/figures/invasion.png)
+![Kill needed for invasion threshold](../outputs/figures/invasion.png)
 
 *Figure 5. Kill needed for $\rho=1$ against the day of a single annual pulse: phoretic pulses (solid) fail during the brood season; harsh pulses (dashed) need the same kill on any day.*
 
@@ -130,7 +130,7 @@ Brood shields mites from phoretic treatment, so the same kill is worth less when
 
 In the nonlinear annual map, a coexistence fixed point of $P$ (mites and bees persisting together) grows out of the mite-free cycle as winter kill falls below the threshold. Its leading multiplier approaches one, and stability passes from one branch to the other. Branch continuation classifies this as a **transcritical** bifurcation for all three harm laws. At lower kill the coexistence point disappears and orbits leave the map through colony failure.
 
-![Transcritical exchange](outputs/figures/transcritical.png)
+![Transcritical exchange](../outputs/figures/transcritical.png)
 
 *Figure 6. (a) Coexistence branch meeting the mite-free cycle at the threshold kill; (b) leading multipliers of the two cycles crossing one; (c) yearly mite totals for three kills under ratio harm.*
 
@@ -146,13 +146,13 @@ In the nonlinear annual map, a coexistence fixed point of $P$ (mites and bees pe
 
 Two families of fixed schedule are compared with the triggered rule. **Suppression-optimised** dates are the exhaustive grid optimum of mean local invasion over the three seasons: day 105 for one pulse, and days 20 and 105 for two. Each evaluation is one cheap monodromy, so enumerating all 365 days needs no stochastic optimiser. **Protection-optimised** dates minimise the mean of the collapse and dip fractions after a day-125 introduction. They are searched on 64 training draws from a separate seed (single days on a 7-day grid, pairs on a 28-day grid, then local refinement) and give day 281 for one pulse and days 245 and 294 for two. This gives the calendar its best case. The comparison is therefore **open-loop control** (calendar) against **feedback control** (triggered on $100V_P/N$), with the open loop tuned for either objective.
 
-![Healthy-size outcomes by load](outputs/figures/healthy_load.png)
+![Healthy-size outcomes by load](../outputs/figures/healthy_load.png)
 
 *Figure 7. Outcome by initial load for each policy (ratio harm, 183 days, 99% kill). Triangles mark loads where dip status changes.*
 
 The first counterexample needs no ensemble. Winter treatment at 99% kill suppresses rare mites ($\rho=0.892$). Yet a healthy colony seeded on day 125 at 0.5 mites per 100 adults falls below 1,000 adults on day 324 and qualifies as a dip on day 338. Its first scheduled pulse is on day 385. **Local suppression does not imply protection**, because the damage happens before the open-loop schedule acts.
 
-![Counterexample](outputs/figures/counterexample.png)
+![Counterexample](../outputs/figures/counterexample.png)
 
 *Figure 8. One colony seeded on day 125: with a winter pulse ($\rho=0.89$) it fails before its first pulse; under the triggered rule it survives.*
 
@@ -170,11 +170,11 @@ A paired Latin hypercube of 256 draws varies harm strength, phoretic residence, 
 
 *Table 1. Counts out of 256 paired draws. The 0% and 2% cost arms differ by at most one collapse and two dips.*
 
-![Ensemble outcomes](outputs/figures/ensemble.png)
+![Ensemble outcomes](../outputs/figures/ensemble.png)
 
 *Figure 9. Outcome classes by policy and harm law across the original-policy ensemble.*
 
-![Matched budgets](outputs/figures/matched_budget.png)
+![Matched budgets](../outputs/figures/matched_budget.png)
 
 *Figure 10. Collapse and dip fractions against pulses per colony-year for the triggered, suppression-optimised and protection-optimised families at 2% adult loss; numbers in markers give pulses allowed per year.*
 
@@ -205,7 +205,7 @@ Initial conditions matter through both load and size. For a healthy-sized colony
 
 The October rows give narrow intervals, which are the scenario bands used in the ensembles. The autumn totals need two to three times more harm: 2,000 and 3,600 mites are only 5.1 and 9.1 per 100 adults in a healthy October colony, below the 11 per 100 that must be survivable. Colonies seeded at the Gotland loads collapse about a year early, consistent with the excess mite growth. The phoretic mass band was matched to ratio harm at 25,000 adults; its own October interval (0.52–0.94) lies above it, so that law is milder than the October targets imply. No single $c$ satisfies every target.
 
-![Harm calibration](outputs/figures/calibration.png)
+![Harm calibration](../outputs/figures/calibration.png)
 
 *Figure 11. Largest survivable late-October load against harm strength; the green interval meets both October targets, diamonds mark the autumn totals of Martin (2001).*
 

@@ -6,7 +6,8 @@
 #let accent = rgb("#1f4e79")
 #let soft = rgb("#eef3f8")
 #let repo = "https://github.com/YBX420/Modelling-and-simulation-Honeybee-Colony"
-#let blob = repo + "/blob/main/reproduction-py/"
+#let blob = repo + "/blob/main/simulation/"
+#let project-page = "https://ybx420.github.io/Modelling-and-simulation-Honeybee-Colony/project-page/index_en.html"
 
 #set document(title: "Suppressing Varroa invasion and protecting a seasonal honeybee colony")
 #set page(
@@ -63,6 +64,25 @@
 
 #let fig(path, caption, width: 100%) = figure(image(path, width: width), caption: caption, gap: 13pt)
 
+// Figure 10(b): the saved plot labels two rows "Threshold, ...". Until the plot is
+// regenerated from the notebook, cover its label column and redraw the labels with
+// the strategy names used in Tables 3 and 4. Delete this overlay after regenerating.
+#let timeline-fig = layout(size => {
+  let w = size.width * 0.96
+  let h = w * 564 / 1829
+  let rows = ((0.103, [No treatment]), (0.230, [Winter]), (0.356, [Summer, cap-penetrating]),
+    (0.484, [Monitor and treat,\ at most 2 a year]), (0.610, [Monitor and treat,\ no limit]), (0.738, [Q-learning]))
+  box(width: w, height: h, {
+    place(image("outputs/figures/policy_timeline.png", width: w))
+    place(rect(width: w * 0.236, height: h * 0.80, fill: white, stroke: none))
+    for (fy, name) in rows {
+      place(dy: h * fy, box(width: w * 0.227, height: 0pt, align(right + horizon, {
+        set text(6.6pt, font: "Arial"); set par(leading: 0.35em, justify: false); name
+      })))
+    }
+  })
+})
+
 // ---------------------------------------------------------------- title page
 #align(center)[
   #v(1.2cm)
@@ -82,13 +102,15 @@
     Executable notebook: #link(blob + "honeybee_varroa.ipynb")[`honeybee_varroa.ipynb`] ·
     Repository: #link(repo)[`Modelling-and-simulation-Honeybee-Colony`]
   ]
+  #v(0.1cm)
+  #text(9.5pt)[Interactive project page, where you pick the treatment dates and watch the colony: #link(project-page)[`project-page`]]
 ]
 
 #v(1fr)
 
 *Declaration of originality and use of generative AI.* 
 
-We used generative AI tools to improve the clarity of the report, assist with writing and debugging code, and identify candidate references during literature review. All suggested text edits, code implementations, experimental outputs, and bibliographic citations were independently reviewed, tested, and verified by us against primary sources. We take full responsibility for all claims, results, code, and references in this paper.
+We used generative AI tools to improve the clarity of the report, assist with writing and debugging code, and identify candidate references during literature review. All suggested text edits, code implementations, experimental outputs, and bibliographic citations were independently reviewed, tested, and verified by us against primary sources. We take full responsibility for all claims, results, code, and references in this report.
 
 #pagebreak()
 
@@ -111,7 +133,7 @@ A female Varroa mite alternates between two places. As a _phoretic_ mite it ride
 
 == Two objectives
 
-The decision serves two objectives that need not agree. _Suppression_ requires a small number of newly arrived mites to shrink from year to year. _Protection_ requires a colony that already carries a mite load to stay above 1,000 adults, a level we call the _dip threshold_. A colony has a _dip_ if it spends 14 consecutive days below the dip threshold, and it _collapses_ if it falls below one adult. The threshold is an assumption, and @app:sens shows that thresholds of 500 and 2,000 adults change the results little. The central question of the report is whether a strategy that achieves suppression also achieves protection.
+The decision serves two objectives that need not agree. _Suppression_ requires a small number of newly arrived mites to shrink from year to year. _Protection_ requires a colony that already carries a mite load to stay above 1,000 adults, a level we call the _dip threshold_. A colony has a _dip_ if it spends 14 consecutive days below the dip threshold, and it _collapses_ if it falls below one adult. _Survival_, meaning no collapse, is a weaker requirement than protection. The threshold is an assumption, and @app:sens shows that thresholds of 500 and 2,000 adults change the results little. The central question of the report is whether a strategy that achieves suppression also achieves protection.
 
 The system is a single managed colony on a 365-day calendar. There is no swarming, no mites drift in from other hives and there is no weather noise, so the model is deterministic. Disease and the different physiology of winter bees are not modelled, and bee brood enters only through the rate at which new adults emerge. Treatments act instantly, and the mite load is measured exactly and at no cost. Each stage below states the further assumptions it adds, and @app:params lists every parameter with its source. Because the mite growth and harm parameters are scenario inputs rather than field-calibrated values, the results compare mechanisms and strategies and should not be read as forecasts for a particular apiary (@sec:sens).
 
@@ -146,7 +168,7 @@ The five parameters reduce to three after scaling. Measuring bees in units of $w
 $ (d h)/(d tau) = Lambda n/(1 + n) - h r, quad (d f)/(d tau) = h r - hat(m) f, quad r = 1 - s f/n. $
 The group $Lambda = L\/(alpha w) = 0.296$ compares laying with recruitment, $s = sigma\/alpha = 3$ measures inhibition and $hat(m) = m\/alpha = 0.96$ compares forager death with recruitment. These three groups, rather than the five original parameters, decide the fate of the colony, as the threshold below shows.
 
-At equilibrium the forager fraction $q = F\/N$ solves $sigma q^2 - (alpha + sigma + m) q + alpha = 0$ and the colony size is $N^* = L\/(m q) - w$, which gives $N^* = 8,458$ adults at $m = 0.24$ per day. The Jacobian there has two real negative eigenvalues, $-0.830$ and $-0.014$ per day, so the equilibrium is a stable node to which a disturbed colony returns without oscillating (@fig:khoury a). The fast eigenvalue, with a time scale of about a day, restores the proportion of foragers, and the slow one, with a time scale of about 70 days, regrows or shrinks the whole colony (@fig:khoury b). The equilibrium reaches zero when $hat(m) q = Lambda$, which gives the published threshold $m_c = 0.355$ per day. At this point the colony branch meets the extinction state and the two exchange stability in a transcritical bifurcation (@fig:khoury c). A colony whose foragers die faster than this cannot replace them. Below $m_c$ the colony persists, and as $m$ rises past it the colony declines smoothly to zero.
+At equilibrium the forager fraction $q = F\/N$ solves $sigma q^2 - (alpha + sigma + m) q + alpha = 0$ and the colony size is $N^* = L\/(m q) - w$, which gives $N^* = 8,458$ adults at $m = 0.24$ per day. The Jacobian there has two real negative eigenvalues, $-0.830$ and $-0.014$ per day, so the equilibrium is a stable node to which a disturbed colony returns without oscillating (@fig:khoury a). The fast eigenvalue, with a time scale of about a day, restores the proportion of foragers, and the slow one, with a time scale of about 70 days, regrows or shrinks the whole colony (@fig:khoury b). The equilibrium reaches zero when $hat(m) q = Lambda$, which gives the published threshold $m_c = 0.355$ per day. At this point the colony branch meets the extinction state and the two exchange stability in a transcritical bifurcation (@fig:khoury c). Because $F\/N$ is undefined at $N = 0$, the right-hand side is not differentiable there, so we read the exchange from the colony branch reaching zero, as #cite(<khoury2011>, form: "prose") do, and not from a Jacobian at the origin. A colony whose foragers die faster than this cannot replace them. Below $m_c$ the colony persists, and as $m$ rises past it the colony declines smoothly to zero.
 
 #fig("outputs/figures/khoury-report.png")[Stage 1. (a) Phase plane at $m = 0.24$ per day. Every trajectory approaches the stable node, first quickly onto the nullclines and then slowly along them. (b) Time series of a new colony of 9,000 hive workers. (c) Equilibrium size against forager death rate, which reaches zero at $m_c = 0.355$ per day.] <fig:khoury>
 
@@ -200,9 +222,9 @@ How mites shorten forager lives is not known quantitatively, so we compare three
 $ b_"ratio" = c V_P / N, quad b_"phoretic mass" = c V_P / N_"ref", quad b_"mass action" = 0.35 c (V_P + V_R) / N_"ref". $ <eq:harm>
 Under _ratio_ harm each bee's risk depends on the number of mites per bee, so the same mites do more damage when fewer bees share them. Under the two _mass_ laws the damage depends only on how many mites there are. The reference size $N_"ref" = 25,000$ adults makes $c$ comparable across laws. The factor 0.35 is the share of mites that are phoretic in a growing population at 25,000 adults, taken from the eigenvector of $M$ in Stage 4. With this factor, mass-action harm from all mites equals phoretic mass harm in such a colony. The harm strength $c$ is the least certain parameter in the model. It is constrained by field observations of which late-October loads a colony survives (@app:calib), and these give scenario bands of $c = 0.100$–$0.182$ for the ratio and phoretic mass laws and $c = 1.48$–$2.69$ for mass action. Analyses that need a single scenario use ratio harm, the most damaging of the three laws, with $c = 0.147$, a point inside its band taken from the calibration grid (@app:calib).
 
-@fig:infest shows one untreated colony. Without mites it follows a yearly cycle between about 13,200 adults in February and 64,100 in late July. Eight phoretic mites introduced on 1 January multiply through the first brood season, when most mites are in brood. When brood stops in October they all become phoretic and slowly decline over winter. The colony therefore enters its second spring with a hundred times more mites. These reach about 67,000 by autumn, and the colony falls below the dip threshold on day 686, in November of its second year.
+@fig:infest shows one untreated colony. Without mites it follows a yearly cycle between about 13,200 adults in February and 64,100 in late July. Eight phoretic mites (0.05 per 100 adults) introduced on 1 January multiply through the first brood season, when most mites are in brood. When brood stops in October they all become phoretic and slowly decline over winter. The colony therefore enters its second spring with a hundred times more mites. These reach about 67,000 by autumn, and the colony falls below the dip threshold on day 686, in November of its second year.
 
-#fig("outputs/figures/seasonal_infestation-report.png", width: 92%)[Stage 5 under ratio harm, untreated. (a) Bees, with the mite-free yearly cycle dashed and the 1,000-adult threshold dotted. (b) Phoretic and brood mites on a log scale. Shading marks the 183-day brood season, during which most mites move into brood. They return to the bees when brood stops in autumn.] <fig:infest>
+#fig("outputs/figures/seasonal_infestation-report.png", width: 92%)[Stage 5 under ratio harm, untreated. Top: bees, with the mite-free yearly cycle dashed and the 1,000-adult threshold dotted. Bottom: phoretic and brood mites on a log scale. Shading marks the 183-day brood season, during which most mites move into brood. They return to the bees when brood stops in autumn.] <fig:infest>
 
 == Stage 6: treatment <sec:treatment-model>
 
@@ -212,7 +234,7 @@ where $p$ is the fraction of phoretic mites killed, $r$ the fraction of brood mi
 
 = Numerical accuracy, stability and cost <sec:numerics>
 
-All results in this report come from numerical integration, so we first check that the integrators are accurate and then choose a solver suited to the full model. Both checks compare against tight reference solutions of Stage 1. For the classical fourth-order Runge–Kutta method (RK4), halving the step reduces the error with an observed order of 4.15, as expected (@fig:solver a). Its stability region reaches $h |lambda| < 2.785$ on the real axis. The fastest rate met along the run is 1.05 per day, so steps longer than 2.66 days should be unstable, and a 4-day step does indeed diverge. In single precision round-off stops the error falling at about $2 times 10^(-4)$ bees, whereas double precision follows $h^4$ down to $2 times 10^(-11)$ bees. The adaptive Runge–Kutta–Fehlberg method (RKF45) is cheaper still, reaching a five times smaller error than quarter-day RK4 with a quarter of the function evaluations, 168 against 640 (@fig:solver b).
+All results in this report come from numerical integration, so we first check that the integrators are accurate and then choose a solver suited to the full model. Both checks compare against tight reference solutions of Stage 1. For the classical fourth-order Runge–Kutta method (RK4), halving the step reduces the error with an observed order of 4.15, as expected (@fig:solver a). Its stability region reaches $h |lambda| < 2.785$ on the real axis. The fastest rate met along the run is 1.05 per day, so steps longer than 2.66 days should be unstable, and a 4-day step does indeed diverge. In single precision the error bottoms out at about $2 times 10^(-4)$ bees and then grows as the step shrinks, because round-off accumulates over more steps, whereas double precision follows $h^4$ down to $2 times 10^(-11)$ bees. The adaptive Runge–Kutta–Fehlberg method (RKF45) is cheaper still, reaching a five times smaller error than quarter-day RK4 with a quarter of the function evaluations, 168 against 640 (@fig:solver b). Cost scales simply. RK4 uses four evaluations per step, so a run of length $T$ costs $4 T\/h$ evaluations, and because its error falls as $h^4$, reaching an error $epsilon$ costs $O(epsilon^(-1\/4))$ evaluations. The ensembles of @sec:treatment multiply the cost of one ten-year run by the number of scenarios, strategies and harm laws ($256 times 8 times 3$), and these runs are independent, so they are computed in parallel.
 
 #fig("outputs/figures/solver_verification-report.png", width: 92%)[Solver verification on Stage 1. (a) RK4 error falls as $h^4$ until round-off takes over, much earlier in single (float32) than in double (float64) precision. (b) Adaptive RKF45 reaches a given accuracy with far fewer evaluations than fixed-step RK4.] <fig:solver>
 
@@ -235,13 +257,19 @@ The choice of solver for the full model depends on its time scales, listed in @t
   caption: [Characteristic time scales of the model. $lambda_1 > lambda_2$ are the two eigenvalues of the Stage 4 mite matrix $M$, so $lambda_1$ is the growth rate of the mites.],
 ) <tab:scales>
 
-Three design choices keep the full model accurate. First, every run is split at brood switches and treatments, so that no step straddles a discontinuity and loses its order of accuracy. Second, the times at which a colony crosses 1,000 adults or the one-adult collapse level are located by root finding on the solver's continuous output rather than read from the step grid. Third, Jacobians are computed by central differences with a relative step of $10^(-6)$, close to the optimum $u^(1\/3)$ for double-precision round-off $u$. Tolerances are $10^(-7)$–$10^(-8)$ for ensembles and $2 times 10^(-9)$ for the yearly transition matrices. As cross-checks, two different implicit solvers (Radau and BDF) agree to $4 times 10^(-5)$ on a reference run, and the mite-free cycle with yearly treatments closes on itself to better than $10^(-6)$ bees.
+Every run is split at brood switches and treatments, and threshold crossings are located by root finding. Two implicit solvers agree to $4 times 10^(-5)$ on a reference run, and the repository tests repeat paired ensemble draws at a tighter tolerance (@app:numerics).
 
 = Invasion threshold, bifurcation and chaos <sec:invasion>
 
-When mites are rare they do not affect the bees, so they evolve along the healthy yearly bee cycle according to the linear part of @eq:full. Integrating that linear system over one year, including any treatments, gives a $2 times 2$ matrix that maps the mite state on one calendar day to the state a year later. Its eigenvalue of largest magnitude, $rho$, is the _Floquet multiplier_, the factor by which a small mite population grows per year. If $rho < 1$ newly arrived mites die out year after year, and if $rho > 1$ they take over. Untreated, $rho$ is 20 for the 128-day brood season and 87 for the 183-day season.
+When mites are rare they do not affect the bees, so they evolve along the healthy yearly bee cycle according to the linear part of @eq:full. Integrating that linear system over one year, including any treatments, gives a $2 times 2$ matrix that maps the mite state on one calendar day to the state a year later. Its eigenvalue of largest magnitude, $rho$, is the _Floquet multiplier_, the factor by which a small mite population grows per year. If $rho < 1$ newly arrived mites die out year after year, and if $rho > 1$ the mite-free cycle is unstable to a small infestation, whose eventual size depends on the nonlinear coupling with the bees. Untreated, $rho$ is 20 for the 128-day brood season and 87 for the 183-day season.
 
-To find when a single yearly treatment works best, @fig:invasion computes $rho$ for a treatment on each day of the year. Brood shields mites from a phoretic-only treatment, so such a treatment is worth less when most mites are in brood (@fig:invasion a). During the brood season no phoretic-only kill brings $rho$ below 1. After the season ends, mites still emerging from the last capped cells keep $rho$ high for several weeks. In winter every mite is on the bees, and a single winter treatment needs a kill of 95.00%, 97.65% and 98.88% for the 128-, 155.5- and 183-day seasons (@fig:invasion b). A cap-penetrating treatment kills both mite groups equally, so the split between them no longer matters and the required kill is nearly the same on every day. At 99% kill in the 183-day season, a phoretic-only treatment on day 20 gives $rho = 0.892$. Also killing 99% of brood mites lowers this only to 0.872, because almost no mites are in brood on day 20.
+Write $Phi(t_2, t_1)$ for the matrix that carries the mite state from day $t_1$ to day $t_2$ along the healthy cycle, and $rho_0$ for the untreated multiplier. A treatment on day $tau$ multiplies the state by $D = "diag"(1 - p, 1 - r)$, so the yearly matrix is
+$ A = Phi(T, tau) thin D thin Phi(tau, 0), quad rho = max |"eig" A|. $ <eq:yearly>
+A cap-penetrating treatment with no adult loss has $D = (1 - p) I$, which commutes with $Phi$, so
+$ rho = (1 - p) rho_0, quad p_c = 1 - 1\/rho_0, $ <eq:pc>
+whatever the treatment day. This critical kill $p_c$ is 95.0% for $rho_0 = 20$ and 98.85% for $rho_0 = 87$. A phoretic-only treatment has $D = "diag"(1 - p, 1)$ and can approach this bound only when almost every mite is phoretic. If a treatment also kills adults, the bee cycle itself changes and @eq:pc is only approximate.
+
+To find when a single yearly treatment works best, @fig:invasion computes $rho$ for a treatment on each day of the year. Brood shields mites from a phoretic-only treatment, so such a treatment is worth less when most mites are in brood (@fig:invasion a). During the brood season no phoretic-only kill brings $rho$ below 1. After the season ends, mites still emerging from the last capped cells keep $rho$ high for several weeks. In winter every mite is on the bees, and a single winter treatment needs a kill of 95.00%, 97.65% and 98.88% for the 128-, 155.5- and 183-day seasons (@fig:invasion b). These values sit at or just above the bound $p_c$ of @eq:pc, which a cap-penetrating treatment meets on every day. At 99% kill in the 183-day season, a phoretic-only treatment on day 20 gives $rho = 0.892$. Also killing 99% of brood mites lowers this only to 0.872, because almost no mites are in brood on day 20.
 
 #fig("outputs/figures/invasion-report.png")[Suppression of rare mites with one treatment a year. (a) Yearly multiplier $rho$ against the treatment day for the 183-day brood season (shaded). A phoretic-only treatment (solid) cannot bring $rho$ below 1 during the brood season or for several weeks after it, while a cap-penetrating one (dashed) works on any day. (b) Phoretic kill needed for $rho = 1$ in late winter, for the three season lengths.] <fig:invasion>
 
@@ -249,7 +277,7 @@ Once mites are no longer rare they harm the bees, and the full yearly map $P$ of
 
 #fig("outputs/figures/transcritical.png")[Transcritical bifurcation of the yearly map (183-day season, phoretic-only treatment on day 20). (a) Mites on the yearly cycle against kill. Below 98.88% the mite-free cycle (black) loses stability to a coexistence cycle for each harm law. (b) Cobweb of total mites from year to year under ratio harm, for three kills.] <fig:transcritical>
 
-Lyapunov exponents measure whether nearby trajectories of the yearly map separate exponentially, which would signal chaos. A first screen of 71 cases found positive exponents in 13, all within 0.002 of the threshold kill, where convergence is slow. We followed these 13 cases for up to 400 years, together with one clearly stable case per harm law as a control. All three controls and 11 of the 13 positive cases converged to a fixed point whose exponent matched that of its Jacobian, and the other 2 stayed unresolved at the threshold (@app:chaos). Within the tested range there is therefore no evidence of sustained chaos.
+Lyapunov exponents of the yearly map test for chaos. A first screen of 71 cases found positive exponents in 13, all within 0.002 of the threshold kill, where convergence is slow. Followed for up to 400 years, 11 of the 13 positive cases converged to fixed points and the other 2 stayed unresolved (@app:chaos), so within the tested range there is no evidence of sustained chaos.
 
 = Treatment strategies <sec:treatment>
 
@@ -271,18 +299,18 @@ The calendars in @tab:strategies target different outcomes. The suppression date
   caption: [Treatment rules. All treatments except the summer reference target phoretic mites only.],
 ) <tab:strategies>
 
-Both monitoring rules inspect the colony every 28 days, with at least 28 days between treatments. The fixed trigger follows the 2–3 mites per 100 adults guidance @hbhc2022. We trained the Q-learning rule @watkins1992 on 64 scenarios, penalising each treatment and the duration and depth of shortfalls below 1,000 adults (@app:q-learning). The simulations assume exact, cost-free observations.
+Both monitoring rules inspect the colony every 28 days, with at least 28 days between treatments. The monitor-and-treat threshold follows the 2–3 mites per 100 adults guidance @hbhc2022. We trained the Q-learning rule @watkins1992 on 64 scenarios, penalising each treatment and the duration and depth of shortfalls below 1,000 adults (@app:q-learning). The simulations assume exact, cost-free observations.
 
-A winter treatment that kills 99% of phoretic mites suppresses a rare infestation ($rho = 0.89$). Yet after a spring introduction the colony crosses below 1,000 adults on day 324 and completes a dip on day 338. Its first winter treatment is due on day 385 (@fig:counter a). In the three-year comparison (@fig:counter b), Q-learning first treats on day 140 and the uncapped fixed trigger on day 224. Both avoid a dip, with eight treatments for Q-learning and nine for the fixed trigger. The #link(blob + "outputs/figures/policy_comparison.gif")[five-strategy animation] shows how bee and mite numbers change between treatments.
+A winter treatment that kills 99% of phoretic mites suppresses a rare infestation ($rho = 0.89$). Yet after a spring introduction the colony crosses below 1,000 adults on day 324 and completes a dip on day 338. Its first winter treatment is due on day 385 (@fig:counter a). In the three-year comparison (@fig:counter b), Q-learning first treats on day 140 and monitor and treat with no limit on day 224. Both avoid a dip, with eight treatments for Q-learning and nine for monitor and treat. The #link(blob + "outputs/figures/policy_comparison.gif")[five-strategy animation] shows how bee and mite numbers change between treatments.
 
 #figure(
   stack(
     dir: ttb,
     spacing: 4pt,
-    text(9pt, weight: "semibold")[(a) Winter treatment and the uncapped fixed trigger],
+    text(9pt, weight: "semibold")[(a) Winter treatment, and monitor and treat with no limit],
     image("outputs/figures/counterexample-report.png", width: 85%),
     text(9pt, weight: "semibold")[(b) Treatments and colony outcomes over three years],
-    image("outputs/figures/policy_timeline.png", width: 96%),
+    timeline-fig,
   ),
   kind: image,
   placement: top,
@@ -292,9 +320,9 @@ A winter treatment that kills 99% of phoretic mites suppresses a rare infestatio
 
 We introduced mites on day 125 in 256 paired scenarios and followed each colony for ten years under each harm law (@tab:policy). Each strategy started from the same colony state within a scenario. A Latin hypercube varied initial load (0.5–40 mites per 100 adults), harm strength, phoretic residence time, treatment kill and brood-season length (@app:params). These cases were held out from training.
 
-With two treatments a year, reserving them for early September and late October prevented collapse in 255 of 256 colonies under mass action. The capped trigger lost 37 colonies and the suppression calendar lost 243. The trigger can spend both treatments before autumn, as in @fig:counter b.
+With two treatments a year, the calendar for protection (early September and late October) prevented collapse in 255 of 256 colonies under mass action. Monitor and treat with the same limit lost 37 colonies, because it can spend both treatments before autumn (@fig:counter b), and the suppression calendar lost 243. Survival is not protection, however. Of the colonies on the protection calendar, 156 (61%) still dipped below 1,000 adults under mass action and 151 (59%) under phoretic mass harm. No strategy limited to two treatments a year prevented dips reliably under any harm law.
 
-Without an annual limit, Q-learning and the fixed trigger avoided every dip and collapse under both mass laws. Q-learning cut treatments per colony-year from 3.07 to 2.33 under phoretic mass harm and from 2.94 to 2.40 under mass action. Under ratio harm it still treated less often (2.94 versus 3.47 per colony-year), but 160 colonies collapsed against 154 with the fixed trigger.
+Without an annual limit, Q-learning and monitor and treat avoided every dip and collapse under both mass laws, and Q-learning did so with fewer treatments per colony-year, down from 3.07 to 2.33 under phoretic mass harm (24% fewer) and from 2.94 to 2.40 under mass action (18% fewer). Under ratio harm it also treated less often (2.94 versus 3.47 per colony-year), but 160 colonies collapsed against 154 with monitor and treat.
 
 #figure(
   table(
@@ -320,16 +348,22 @@ Without an annual limit, Q-learning and the fixed trigger avoided every dip and 
     [Monitor and treat, no limit], [154], [170], [0], [0], [0], [0], [3.00],
     [Q-learning], [160], [175], [0], [0], [0], [0], [2.37],
   ),
-  caption: [Ten-year outcomes for 256 paired scenarios per harm law, with 2% adult loss per treatment. The last column averages the two mass-law rates. Each rate counts treatments per year alive after infestation, including partial years.],
+  caption: [Ten-year outcomes for 256 paired scenarios per harm law, with 2% adult loss per treatment. The last column averages the two mass-law rates. Each rate counts treatments per year alive after infestation, including partial years. It can exceed the annual limit, which applies per calendar year, when a colony is treated in two calendar years but dies less than a year after infestation.],
 ) <tab:policy>
 
-Arrival date changes which strategy protects the colony (@fig:intro). With mites arriving on day 35, the two-treatment trigger lost 27% of colonies under ratio harm, compared with 97% for the protection calendar tuned to day 125. Q-learning was tested only for day-125 arrivals.
+Arrival date changes which strategy protects the colony (@fig:intro). With mites arriving on day 35, monitor and treat with at most two treatments a year lost 27% of colonies under ratio harm, compared with 97% for the protection calendar tuned to day 125. Q-learning was tested only for day-125 arrivals.
 
 #fig("outputs/figures/introduction_day.png")[Collapse fraction by arrival day for 64 paired scenarios per day, with 2% adult loss per treatment. Shading gives 95% Wilson intervals.] <fig:intro>
 
 = Sensitivity to parameters <sec:sens>
 
 The paired ensembles of @sec:treatment already test sensitivity to the five most uncertain inputs and to the form of the harm law, while @fig:basins and @fig:intro test sensitivity to the initial state and to the day mites arrive. This section covers the remaining parameters.
+
+At equal load per 100 adults, a quarter-sized colony can avoid a dip that a full-sized colony experiences (@fig:basins). It starts with fewer mites, and mites find brood cells more slowly. Their daily growth rate is 0.012 at 9,400 adults and 0.021 at 25,000.
+
+#fig("outputs/figures/basins.png", width: 92%)[Ten-year outcomes under ratio harm by initial mite load and colony size. Mites arrive on day 125.] <fig:basins>
+
+Initial load also explains the ratio columns of @tab:policy. The ensemble draws initial loads of 0.5–40 mites per 100 adults, whereas under ratio harm a healthy-sized colony managed by monitor and treat with no limit already dips above 1.66 per 100 (@fig:load). Most draws start beyond that load, so the ratio columns describe a worst case and do not show that treatment is futile.
 
 The baseline mite growth is fitted to the growth rate Martin measured while brood is present, at 25,000 adults. Along the seasonal bee cycle, however, it gives 20-fold yearly growth for the 128-day season, whereas Martin's own seasonal model predicts 12-fold @martin1998. The excess arises because the summer colony is larger than 25,000 adults and invasion scales with $N$. An alternative fit that changes only $nu$, so that yearly growth is 12-fold at 128 days, lowers the number of dips and collapses under monitor and treat, and under both fits monitor and treat still has the fewest dips for every harm law.
 
@@ -343,10 +377,10 @@ Raising the adult loss from 0 to 5% per treatment barely changes the number of c
 + Suppression and protection are different objectives. A winter treatment with $rho = 0.89$ still lets a spring introduction push the colony through a dip before the treatment is given.
 + The transition from a mite-free to an infested colony is a transcritical bifurcation of the yearly map, and the Lyapunov screen finds no sustained chaos.
 + In the day-125 tests, Q-learning and monitor and treat with no limit both prevent every collapse and dip under the two mass harm laws. Q-learning uses fewer treatments, while monitor and treat with no limit has fewer collapses and dips under ratio harm.
-+ With one or two treatments a year, the calendar for protection beats monitor and treat with the same yearly limit after a day-125 introduction. Its advantage depends on when mites arrive.
++ With two treatments a year, the calendar for protection prevents almost every collapse under the two mass laws after a day-125 introduction, but about 60% of those colonies still dip. It secures survival and not protection, and its advantage over monitor and treat with the same limit depends on when mites arrive.
 + Seasonality makes the colony fragile. It halves the stress the colony can survive, and winter is when mite damage turns into collapse.
 
-For a spring introduction under the two mass laws, Q-learning kept every colony above the dip threshold with about a fifth fewer treatments than monitor and treat with no limit. It needs an estimate of the number of adults as well as a mite wash, however, and it was tested only for that arrival day and with exact measurements. Monitor and treat with no limit, at 3 mites per 100 adults, needs only the mite wash, was tested at four arrival days and did better under ratio harm, so it has the stronger case when the harm law or arrival date is uncertain. Where only two treatments a year are possible and mites arrive in spring, the calendar for protection places them in early September and late October.
+For a spring introduction under the two mass laws, Q-learning kept every colony above the dip threshold with about a fifth fewer treatments than monitor and treat with no limit. It needs an estimate of the number of adults as well as a mite wash, however, and it was tested only for that arrival day and with exact measurements. Monitor and treat with no limit, at 3 mites per 100 adults, needs only the mite wash, was tested at four arrival days and did better under ratio harm, so it has the stronger case when the harm law or arrival date is uncertain. Where only two treatments a year are possible and mites arrive in spring, the calendar for protection places them in early September and late October, which keeps the colony alive under the mass laws but does not reliably prevent a dip.
 
 These recommendations rest on a deterministic model of one isolated colony, without drifting mites, swarming or virus dynamics. Harm strength and its form are not calibrated, mite growth exceeds Martin's benchmark, measurement is assumed perfect, the labour of 14 inspections a year is not costed, and kills and adult losses are assumed. Field forecasts would need growth and harm fitted together to colony time series, and both feedback strategies should be retested with sampling error before field use. The learned rule also needs evaluation at other arrival dates and with error in the estimated adult population.
 
@@ -445,22 +479,22 @@ The cost of each check is the shortfall below the dip threshold, $integral max(0
 
 Training used batch (fitted) Q-learning. Each of 60 rounds simulated 96 runs on the 64 training scenarios, choosing a random action with a small probability, and then re-solved the Q-learning equations over all transitions stored so far. The training reward in @fig:q-policy still fluctuates at the end, so the rule may not be fully converged. Where training never tried both actions in a state, the rule falls back on the fixed threshold of 3 mites per 100 adults.
 
-#fig("outputs/figures/rl_policy.png")[Training reward and learned actions for two adult population bands. Grey cells use the fixed trigger (dashed threshold).] <fig:q-policy>
+#fig("outputs/figures/rl_policy.png")[Training reward and learned actions for two adult population bands. Grey cells use the monitor-and-treat threshold (dashed).] <fig:q-policy>
 
 = Further sensitivity tests <app:sens>
 
 We fitted the protection calendar on 64 independently drawn training scenarios. We searched single dates on a 7-day grid and pairs on a 28-day grid, then refined the best dates locally.
 
-Increasing adult loss per treatment from 0 to 5% left collapse counts unchanged in the factorial sweep. Under phoretic mass harm, the twice-yearly capped trigger still lost 45 of 64 colonies, although direct treatment losses rose to 2,900 adults per year.
+Increasing adult loss per treatment from 0 to 5% left collapse counts unchanged in the factorial sweep. Under phoretic mass harm, monitor and treat with at most two treatments a year still lost 45 of 64 colonies, although direct treatment losses rose to 2,900 adults per year.
 
-Varying the dip threshold (500, 1,000 or 2,000 adults) and duration (0, 14 or 30 days) changed the trigger’s dip count by at most 2 of 64. One strategy ranking reversed. At 500 adults for 30 days under ratio harm, 47 of the summer treatment’s 57 dips disappeared because those colonies collapsed within 30 days of crossing below 500 adults.
+Varying the dip threshold (500, 1,000 or 2,000 adults) and duration (0, 14 or 30 days) changed the dip count of monitor and treat by at most 2 of 64. One strategy ranking reversed. At 500 adults for 30 days under ratio harm, 47 of the summer treatment’s 57 dips disappeared because those colonies collapsed within 30 days of crossing below 500 adults.
 
-At equal load per 100 adults, a quarter-sized colony can avoid a dip that a full-sized colony experiences (@fig:basins). It starts with fewer mites, and mites find brood cells more slowly. Their daily growth rate is 0.012 at 9,400 adults and 0.021 at 25,000.
-
-#fig("outputs/figures/basins.png", width: 92%)[Ten-year outcomes under ratio harm by initial mite load and colony size. Mites arrive on day 125.] <fig:basins>
-
-In a healthy-sized colony under ratio harm, dips first appear above 4.75 mites per 100 adults with summer cap-penetrating treatment and above 1.66 with the uncapped trigger (@fig:load). A higher load can bring the first treatment forward, so dip risk need not rise steadily.
+In a healthy-sized colony under ratio harm, dips first appear above 4.75 mites per 100 adults with summer cap-penetrating treatment and above 1.66 with monitor and treat with no limit (@fig:load). A higher load can bring the first treatment forward, so dip risk need not rise steadily.
 
 #fig("outputs/figures/healthy_load.png", width: 85%)[Ten-year outcome of a healthy-sized colony against the initial load under ratio harm, for each strategy. Triangles mark where the outcome changes.] <fig:load>
 
-We screened 23 inputs individually and in 32 joint Latin hypercube draws across three harm laws and four strategies. Introduction date and load, laying rate, seasonal peak and half-saturation had the largest effects on days below 1,000 adults. Kill, adult loss, trigger level, mite death rates and recruitment offset had little effect over the tested ranges. Of the 32 draws, 26 had a positive mite-free annual cycle. Across those 26, the uncapped trigger had the fewest dips (8 under each mass law and 11 under ratio harm).
+We screened 23 inputs individually and in 32 joint Latin hypercube draws across three harm laws and four strategies. Introduction date and load, laying rate, seasonal peak and half-saturation had the largest effects on days below 1,000 adults. Kill, adult loss, trigger level, mite death rates and recruitment offset had little effect over the tested ranges. Of the 32 draws, 26 had a positive mite-free annual cycle. Across those 26, monitor and treat with no limit had the fewest dips (8 under each mass law and 11 under ratio harm).
+
+= Numerical safeguards <app:numerics>
+
+Three design choices keep the full model accurate. First, every run is split at brood switches and treatments, so that no step straddles a discontinuity and loses its order of accuracy. Second, the times at which a colony crosses 1,000 adults or the one-adult collapse level are located by root finding on the solver's continuous output rather than read from the step grid. Third, Jacobians are computed by central differences with a relative step of $10^(-6)$, close to the optimum $u^(1\/3)$ for double-precision round-off $u$. Tolerances are $10^(-7)$–$10^(-8)$ for ensembles and $2 times 10^(-9)$ for the yearly transition matrices. As cross-checks, two different implicit solvers (Radau and BDF) agree to $4 times 10^(-5)$ on a reference run, and the mite-free cycle with yearly treatments closes on itself to better than $10^(-6)$ bees.

@@ -8,16 +8,16 @@ When should a beekeeper treat a hive against *Varroa destructor*, and does the r
 
 | Path | What it is |
 |---|---|
-| [reproduction-py/submission.pdf](reproduction-py/submission.pdf) | The report |
-| [reproduction-py/submission.typ](reproduction-py/submission.typ) | Report source (Typst) |
-| [reproduction-py/honeybee_varroa.ipynb](reproduction-py/honeybee_varroa.ipynb) | Executable notebook with the model, analyses, interactive explorers and checks |
-| [reproduction-py/outputs/figures/policy_comparison.gif](reproduction-py/outputs/figures/policy_comparison.gif) | Animation comparing the treatment strategies |
-| [reproduction-py/outputs](reproduction-py/outputs) | Figures and cached results of the heavy experiments |
-| [reproduction-py/tests](reproduction-py/tests) | Tests that run the notebook and check the numbers quoted in the report |
-| [project-page](project-page) | Interactive web page: pick treatment dates and see how the colony fares |
+| [simulation/submission.pdf](simulation/submission.pdf) | The report |
+| [simulation/submission.typ](simulation/submission.typ) | Report source (Typst) |
+| [simulation/honeybee_varroa.ipynb](simulation/honeybee_varroa.ipynb) | Executable notebook with the model, analyses, interactive explorers and checks |
+| [simulation/outputs/figures/policy_comparison.gif](simulation/outputs/figures/policy_comparison.gif) | Animation comparing the treatment strategies |
+| [simulation/outputs](simulation/outputs) | Figures and cached results of the heavy experiments |
+| [simulation/tests](simulation/tests) | Tests that run the notebook and check the numbers quoted in the report |
+| [project-page](project-page) | Interactive web page: pick treatment dates and see how the colony fares. [Open it live](https://ybx420.github.io/Modelling-and-simulation-Honeybee-Colony/project-page/index_en.html) |
 
-The notebook is large, so GitHub may not preview it. Download it, or open it through [nbviewer](https://nbviewer.org/github/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/reproduction-py/honeybee_varroa.ipynb).
+The notebook is large, so GitHub may not preview it. Download it, or open it through [nbviewer](https://nbviewer.org/github/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/simulation/honeybee_varroa.ipynb).
 
 ## Run it
 
-Setup, run modes and tests are described in [reproduction-py/README.md](reproduction-py/README.md).
+Setup, run modes and tests are described in [simulation/README.md](simulation/README.md).

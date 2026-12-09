@@ -15,7 +15,7 @@ Run `python refresh_report_figures.py` to rebuild the report panels for Figures 
 From the repository root, enter the Python submission directory and install the dependencies. The example uses PowerShell and Python 3.12.
 
 ~~~powershell
-cd reproduction-py
+cd simulation
 py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt -c requirements-tested.txt
 ~~~

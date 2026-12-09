@@ -7,7 +7,7 @@
 #let soft = rgb("#eef3f8")
 #let repo = "https://github.com/YBX420/Modelling-and-simulation-Honeybee-Colony"
 #let blob = repo + "/blob/main/simulation/"
-#let project-page = "https://ybx420.github.io/Modelling-and-simulation-Honeybee-Colony/project-page/index_en.html"
+#let project-page = "https://ybx420.github.io/Modelling-and-simulation-Honeybee-Colony/project-page/"
 
 #set document(title: "Suppressing Varroa invasion and protecting a seasonal honeybee colony")
 #set page(
@@ -91,8 +91,6 @@
   #text(9.5pt, fill: luma(100))[DESE71019 Modelling and Simulation · Coursework 2026/27]
   #v(1cm)
   #text(21pt, weight: "bold", fill: accent)[Suppressing Varroa invasion and protecting a seasonal honeybee colony]
-  #v(0.35cm)
-  #text(12pt, style: "italic")[When should a beekeeper treat, and does the rule that stops mites spreading also save the hive?]
   #v(0.9cm)
   #text(11pt)[*Carsten Zhang (CID:02415794)* · *Boxuan Ye (CID:02383865)*]
   #v(0.15cm)

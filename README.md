@@ -14,7 +14,7 @@ When should a beekeeper treat a hive against *Varroa destructor*, and does the r
 | [simulation/outputs/figures/policy_comparison.gif](simulation/outputs/figures/policy_comparison.gif) | Animation comparing the treatment strategies |
 | [simulation/outputs](simulation/outputs) | Figures and cached results of the heavy experiments |
 | [simulation/tests](simulation/tests) | Tests that run the notebook and check the numbers quoted in the report |
-| [project-page](project-page) | Interactive web page: pick treatment dates and see how the colony fares. [Open it live](https://ybx420.github.io/Modelling-and-simulation-Honeybee-Colony/project-page/index_en.html) |
+| [project-page](project-page) | Interactive web page: pick treatment dates and see how the colony fares. [Open it live](https://ybx420.github.io/Modelling-and-simulation-Honeybee-Colony/project-page/) |
 
 The notebook is large, so GitHub may not preview it. Download it, or open it through [nbviewer](https://nbviewer.org/github/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/simulation/honeybee_varroa.ipynb).
 

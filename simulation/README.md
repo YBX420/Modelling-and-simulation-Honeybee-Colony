@@ -1,6 +1,6 @@
 # Honeybee–Varroa submission
 
-The [report](REPORT.md) and [notebook](honeybee_varroa.ipynb) compare local mite invasion with protection of a seasonally forced colony after a finite introduction. The notebook contains the model code, a harm calibration against field targets, four interactive explorations with static figures, paired policy comparisons and numerical checks.
+The [report](submission.pdf) and [notebook](honeybee_varroa.ipynb) compare local mite invasion with protection of a seasonally forced colony after a finite introduction. The notebook contains the model code, a harm calibration against field targets, four interactive explorations with static figures, paired policy comparisons and numerical checks.
 
 ## Report diagrams
 
@@ -67,4 +67,17 @@ Default notebook execution validates and displays the saved first-round result i
 
 Section 16 of the notebook trains a treatment policy by batch Q-learning on 64 training draws and tests it on the 256 held-out draws of the paired ensemble. The notebook reads [rl_policy.json](outputs/cache/rl_policy.json) by default. Set `BEE_RUN_EXTENSIONS=small` or `BEE_RUN_EXTENSIONS=full` to rerun the experiment.
 
-The saved results and figures from the earlier mite-strategy sweep are included with the report drafts.
+## Folder layout
+
+| Path | Contents |
+|---|---|
+| `submission.typ`, `submission.pdf`, `refs.bib` | Report source, compiled report and bibliography |
+| `honeybee_varroa.ipynb` | Model, analyses, explorers and checks |
+| `REPORT.md` | Markdown working text of the report, cited by the evidence map |
+| `ASSESSMENT_EVIDENCE.md`, `PARAMETER_PROVENANCE.md`, `REFERENCE_AUDIT.md` | Criterion map, parameter ledger and referencing audit |
+| `refresh_report_figures.py` | Rebuilds the `*-report.png` panels used in the report |
+| `sensitivity_round1.py`, `sensitivity_ranges.json` | First sensitivity screen and its parameter ranges |
+| `outputs/figures` | Figures written by the notebook, report panels and the policy animation |
+| `outputs/cache` | Saved results of the heavy experiments |
+| `outputs/sensitivity-round1` | Results of the first sensitivity screen |
+| `tests` | Notebook execution, regression and report-number tests |

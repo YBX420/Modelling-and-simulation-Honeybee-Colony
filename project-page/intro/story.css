@@ -42,12 +42,6 @@
   letter-spacing: -.045em;
   text-wrap: balance;
 }
-:lang(zh-CN) .hive-caption h2 {
-  font-size: clamp(35px, 4vw, 70px);
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -.01em;
-}
 .hive-caption h2 span { white-space: nowrap; }
 .hive-caption p {
   margin: 18px 0 0;

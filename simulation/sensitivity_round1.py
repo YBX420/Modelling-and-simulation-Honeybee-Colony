@@ -1,8 +1,4 @@
-"""Reproducible uncertainty screening using the notebook's actual model definitions.
-
-No model equations are copied here. The CLI loads a restricted set of definitions
-from the notebook without executing its figures or historical heavy experiments.
-"""
+"""Screen demographic uncertainty using the shared colony model and a seeded design."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +9,6 @@ import os
 import platform
 import sys
 import time
-import types
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
@@ -23,15 +18,9 @@ from joblib import Parallel, delayed, parallel_config
 from scipy.integrate import solve_ivp, trapezoid
 from scipy.stats import qmc, spearmanr
 
+import colony_model
+
 ROOT = Path(__file__).resolve().parent
-MODEL_NAMES = {
-    "booton_rhs", "Booton", "mite_rhs", "Mites", "fitted_growth", "infestation",
-    "initial_state", "with_brood_length", "seasonal_cuts", "integrate", "schedule",
-    "Policy", "named_policy", "policy_run", "adaptive_clock", "_sample_pieces",
-    "_threshold_intervals", "_outcome", "dip_outcomes", "finite_run",
-}
-CONSTANTS = {"TINY", "YEAR", "INTRO", "YEARS", "BASE", "COUPLINGS"}
-_MODEL = None
 _ORBITS = {}
 
 
@@ -39,47 +28,19 @@ def read_design(root=ROOT):
     return json.loads((Path(root) / "sensitivity_ranges.json").read_text(encoding="utf-8"))
 
 
-def model_nodes(root=ROOT):
-    notebook = json.loads((Path(root) / "honeybee_varroa.ipynb").read_text(encoding="utf-8"))
-    nodes = []
-    for cell in notebook["cells"]:
-        if cell["cell_type"] != "code":
-            continue
-        tree = ast.parse("".join(cell["source"]))
-        for node in tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in MODEL_NAMES:
-                nodes.append(node)
-            elif isinstance(node, ast.Assign) and all(
-                isinstance(target, ast.Name) and target.id in CONSTANTS for target in node.targets
-            ):
-                nodes.append(node)
-    found = {node.name for node in nodes if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
-    if found != MODEL_NAMES:
-        raise ValueError(f"Notebook model definitions missing: {MODEL_NAMES - found}")
-    return nodes
-
-
 def fingerprints(root=ROOT):
-    root = Path(root)
+    model_source = Path(colony_model.__file__).read_text(encoding="utf-8")
+    model_tree = ast.dump(ast.parse(model_source), include_attributes=False)
     return {
-        "model_sha256": hashlib.sha256("\n".join(ast.unparse(n) for n in model_nodes(root)).encode()).hexdigest(),
-        "design_sha256": hashlib.sha256((root / "sensitivity_ranges.json").read_bytes()).hexdigest(),
+        "model_sha256": hashlib.sha256(model_tree.encode()).hexdigest(),
+        "design_sha256": hashlib.sha256((Path(root) / "sensitivity_ranges.json").read_bytes()).hexdigest(),
         "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     }
 
 
 def load_model(root=ROOT):
-    module = types.ModuleType("_bee_sensitivity_model")
-    sys.modules[module.__name__] = module
-    ns = module.__dict__
-    exec(
-        "import numpy as np\nfrom dataclasses import dataclass, field, replace\n"
-        "from scipy.integrate import solve_ivp\nfrom scipy.optimize import brentq\n",
-        ns,
-    )
-    exec(compile(ast.fix_missing_locations(ast.Module(body=model_nodes(root), type_ignores=[])),
-                 str(Path(root) / "honeybee_varroa.ipynb"), "exec"), ns)
-    return ns
+    """Expose the shared model to the sensitivity scenarios."""
+    return vars(colony_model)
 
 
 def baseline(design):
@@ -188,10 +149,7 @@ def add_metrics(run, result, phase, years):
 
 
 def evaluate_case(case, design, root, rtol=1e-7, sample=2.):
-    global _MODEL
-    if _MODEL is None:
-        _MODEL = load_model(root)
-    ns, values = _MODEL, case["values"]
+    ns, values = load_model(root), case["values"]
     model, growth = build_model(ns, values, design, "ratio")
     orbit, orbit_info = prepare_orbit(model.bees)
     record = dict(**case, orbit=orbit_info, rows=[], growth=growth,
@@ -363,7 +321,7 @@ def write_report(payload, output):
         "- [All cases, outcomes and verification records](results.json)",
         "- [Range-dependent effects figure](oat_screen.png)",
         "", "## Reproduce", "", "```powershell", "python sensitivity_round1.py --workers 4", "```", "",
-        "The CLI reads only model definitions from honeybee_varroa.ipynb. In the notebook, section 15 displays this result by default; set BEE_RUN_UNCERTAINTY=1 to recompute. Existing cached/full historical experiments are a separate switch."]
+        "The calculation uses colony_model.py. Appendix F displays these results alongside the other sensitivity tests."]
     (output / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     import matplotlib
     matplotlib.use("Agg")

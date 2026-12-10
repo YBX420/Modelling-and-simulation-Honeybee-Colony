@@ -43,7 +43,8 @@ def test_saved_screen_complete_and_current(design):
 
 
 def test_documented_ranges_are_exact(design):
-    notebook = json.loads((ROOT / "honeybee_varroa.ipynb").read_text(encoding="utf-8"))
+    appendix = ROOT / "sections" / "appendix_a_parameters" / "parameters.ipynb"
+    notebook = json.loads(appendix.read_text(encoding="utf-8"))
     table = "\n".join("".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "markdown")
     ledger = (ROOT / "PARAMETER_PROVENANCE.md").read_text(encoding="utf-8")
     for parameter in design["parameters"]:

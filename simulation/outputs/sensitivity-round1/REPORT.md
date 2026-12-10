@@ -81,4 +81,4 @@ Completed numerical comparisons: 36. Tighter rtol=1e-9 and one-day output sampli
 python sensitivity_round1.py --workers 4
 ```
 
-The CLI reads only model definitions from honeybee_varroa.ipynb. In the notebook, section 15 displays this result by default; set BEE_RUN_UNCERTAINTY=1 to recompute. Existing cached/full historical experiments are a separate switch.
+The calculation uses colony_model.py. Appendix F displays these results alongside the other sensitivity tests.

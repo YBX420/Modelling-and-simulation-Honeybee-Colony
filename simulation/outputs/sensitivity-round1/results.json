@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "created_utc": "2026-11-12T23:23:35.865070+00:00",
+  "created_utc": "2026-12-10T00:51:30.111412+00:00",
   "smoke": false,
   "design": {
     "schema_version": 1,
@@ -498,9 +498,9 @@
     ]
   },
   "fingerprints": {
-    "model_sha256": "bb4345e77a06490b4a86a8e4c28241653ee227ae27ca3096ecbdb6d7ea5e73f2",
+    "model_sha256": "50d1be8856ad59b7d3b29f8541b313681da63f618e7c9f6034500f585d56d2a2",
     "design_sha256": "2be3ab98e4e3f4b8937c4b07ca5652ec61dcc13eb2b8a40c82d7c5342b4dea47",
-    "runner_sha256": "5c1dfa0958421c3c98778b57e7e10ca670dc0643fb57eba70bfad9580b49e822"
+    "runner_sha256": "3e569731d279e9143c3629351de67586e106494f93123a1b67a0cc265465fe8b"
   },
   "records": [
     {
@@ -162975,9 +162975,9 @@
     "finer_sample_days": 1.0
   },
   "execution": {
-    "elapsed_seconds": 91.82204050000018,
+    "elapsed_seconds": 96.31487809999817,
     "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "platform": "Windows-11-10.0.26300-SP0",
     "numpy": "1.26.4",
     "workers": 4,
     "packages": {

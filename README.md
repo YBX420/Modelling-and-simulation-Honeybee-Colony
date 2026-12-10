@@ -10,13 +10,15 @@ When should a beekeeper treat a hive against *Varroa destructor*, and does the r
 |---|---|
 | [simulation/report/submission.pdf](simulation/report/submission.pdf) | The report |
 | [simulation/report/submission.typ](simulation/report/submission.typ) | Report source (Typst) |
-| [simulation/honeybee_varroa.ipynb](simulation/honeybee_varroa.ipynb) | Executable notebook with the model, analyses, interactive explorers and checks |
+| [Notebook contents](simulation/honeybee_varroa.ipynb) | Start here to read the seven report chapters, references and seven appendices |
+| [Chapter notebooks](simulation/sections/README.md) | Open any chapter independently. Each has its own explanation and results |
+| [Shared model](simulation/colony_model.py) | Population equations, treatment rules and integration used by the notebooks and experiments |
 | [simulation/outputs/figures/policy_comparison.gif](simulation/outputs/figures/policy_comparison.gif) | Animation comparing the treatment strategies |
 | [simulation/outputs](simulation/outputs) | Figures and cached results of the heavy experiments |
-| [simulation/tests](simulation/tests) | Tests that run the notebook and check the numbers quoted in the report |
+| [simulation/tests](simulation/tests) | Tests for individual chapters, the full workflow and numbers quoted in the report |
 | [project-page](project-page) | Interactive web page: pick treatment dates and see how the colony fares. [Open it live](https://ybx420.github.io/Modelling-and-simulation-Honeybee-Colony/project-page/) |
 
-The notebook is large, so GitHub may not preview it. Download it, or open it through [nbviewer](https://nbviewer.org/github/YBX420/Modelling-and-simulation-Honeybee-Colony/blob/main/simulation/honeybee_varroa.ipynb).
+For the colony equations, open [Model ladder](simulation/sections/02_model_ladder/model_ladder.ipynb). For the day-125 example and the policy comparison, open [Treatment strategies](simulation/sections/05_treatment_strategies/treatment_strategies.ipynb). The chapter notebooks include saved outputs for reading on GitHub.
 
 ## Run it
 
@@ -30,15 +32,19 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\jupyter-lab honeybee_varroa.ipynb
 ```
 
-Choose `RUN_HEAVY` in the first cell and run all cells.
+Choose a chapter from the contents page and use **Run All**. Each chapter can start in a fresh Python kernel. Edit and save its `.ipynb` directly.
+
+## Reproduce the full experiments
+
+From `simulation/`, run `python run_experiments.py` to reproduce the complete sequence of plots and numerical checks. Set the environment variable `BEE_RUN_HEAVY` to choose the sweep size.
 
 | Mode | What it does | Time |
 |---|---|---|
-| `cached` (default) | Loads the saved results in `outputs/cache` and runs the live model sections and checks | About 50 seconds |
+| `cached` (default) | Loads the saved results in `outputs/cache` and runs the live model sections and checks | About 2–3 minutes on the verification machine |
 | `small` | Recomputes reduced grids for a quick check | About 8 minutes with 3 workers |
 | `full` | Regenerates every saved result | Hours, depending on `N_WORKERS` |
 
-Run the tests from `simulation/`. They execute the notebook in a fresh kernel and check the numbers quoted in the report.
+Q-learning uses its own `BEE_RUN_EXTENSIONS` switch (`cached`, `small` or `full`). Run the tests from `simulation/` to check the chapter links, execute each computational chapter in a fresh kernel and verify the report numbers.
 
 ```powershell
 .\.venv\Scripts\python -m pytest tests -q

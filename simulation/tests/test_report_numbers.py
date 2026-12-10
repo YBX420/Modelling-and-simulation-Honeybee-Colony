@@ -60,7 +60,7 @@ def table_rows():
     block = REPORT[REPORT.index("<tab:strategies>"):REPORT.index("<tab:policy>")]
     found = {}
     for line in block.splitlines():
-        cells = re.findall(r"\[([^\[\]]*)\]", line)
+        cells = [cell.strip("*") for cell in re.findall(r"\[([^\[\]]*)\]", line)]
         if len(cells) == 8 and cells[1].isdigit():
             found[cells[0]] = cells[1:]
     return found
@@ -106,7 +106,8 @@ def test_invasion_values():
     quoted(f"gives $rho = {rho:.3f}$")
     quoted(f"($rho = {rho:.2f}$)")
     boundary = 100 * cache("dynamics")["winter_invasion_boundary"]
-    quoted(f"threshold of {boundary:.2f}% for the 183-day season")
+    quoted(f"For the 183-day season and day-20 treatment, the leading invasion multiplier "
+           f"crosses $+1$ as kill falls through {boundary:.2f}%")
 
 
 def test_lyapunov_counts():

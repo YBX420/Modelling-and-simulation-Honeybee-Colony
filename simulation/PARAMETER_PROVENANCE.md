@@ -1,6 +1,6 @@
 # Parameter ledger
 
-This ledger lists every scalar in the submitted model and its source. **Inherited** means a value is traceable to a published model, not that it was measured in the field. **Fitted** means it is reconstructed here from a stated growth or residence target. **Assumed** means a scenario or normalisation choice. The [notebook](honeybee_varroa.ipynb) is the executable definition of each quantity.
+This ledger lists every scalar in the submitted model and its source. **Inherited** means a value is traceable to a published model, not that it was measured in the field. **Fitted** means it is reconstructed here from a stated growth or residence target. **Assumed** means a scenario or normalisation choice. The [shared model](colony_model.py) defines the equations. [Appendix A](sections/appendix_a_parameters/parameters.ipynb) lists the inputs used in the notebooks.
 
 ## Adult bees
 
@@ -94,14 +94,14 @@ The exposure experiment varies duration, integrated hazard and onset phase. Each
 
 The ensemble baseline fits the constant-colony dominant eigenvalue to 0.021/day at 25,000 adults for each residence draw. The alternative holds invasion, emergence and mortality fixed, and solves for the effective offspring number that gives a rare-mite annual multiplier of 12 along the healthy seasonal orbit with 128 brood days centred at day 196.5. The 12 is a model prediction in Martin (1998, §3.1 and Fig. 3).
 
-The notebook takes the second draw from each block of four after sorting the 256 Latin hypercube draws by brood duration. Each pair shares the initial state, harm coefficient and policy settings. [Martin 1998](https://doi.org/10.1016/S0304-3800(98)00059-3) · [Growth experiment](outputs/cache/growth.json)
+The growth experiment takes the second draw from each block of four after sorting the 256 Latin hypercube draws by brood duration. Each pair shares the initial state, harm coefficient and policy settings. [Martin 1998](https://doi.org/10.1016/S0304-3800(98)00059-3) · [Growth experiment](outputs/cache/growth.json)
 
 
 ## Parameter uncertainty and scan contract
 
 **U** = unresolved; **R** = evidence-constrained, often conditional on conversion assumptions; **D** = design choice; **N** = normalisation; **I** = inactive. A parameter mark does not certify its endpoints: the range-basis column distinguishes reported observations from our exploration choices. Ranges are not confidence intervals.
 
-The authoritative executable specification is [sensitivity_ranges.json](sensitivity_ranges.json). Its reason/source fields explain every endpoint; the evidence links below give source limitations. This first screen leaves the historical baseline and caches unchanged. Results and reproducible controls appear in notebook section 15.
+The authoritative executable specification is [sensitivity_ranges.json](sensitivity_ranges.json). Its reason/source fields explain every endpoint; the evidence links below give source limitations. This first screen leaves the historical baseline and caches unchanged. [Appendix F](sections/appendix_f_further_sensitivity_tests/further_sensitivity.ipynb) shows the joint results and links to the full screen.
 
 | Symbol | Mark | Reference | Round-1 range | Range basis |
 |---|---|---:|---|---|
